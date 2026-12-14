@@ -1,0 +1,9 @@
+[Unit]
+Description=Run Stock Manager SQLite backup daily at 06:15 SGT (outside US regular market hours)
+
+[Timer]
+OnCalendar=*-*-* 06:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "market": "US",
+      "code": "US.AAPL",
+      "name": "Apple",
+      "side": "LONG",
+      "qty": "2",
+      "cost_price": "100",
+      "current_price": "105",
+      "pl_value": "10",
+      "pl_ratio": "0.05",
+      "currency": "USD",
+      "quote_as_of": "2026-09-01T14:30:00Z",
+      "quote_time_source": "broker"
+    },
+    {
+      "market": "US",
+      "code": "US.TSLA",
+      "name": "",
+      "side": "SHORT",
+      "qty": "-5",
+      "cost_price": null,
+      "current_price": "90",
+      "pl_value": null,
+      "pl_ratio": null,
+      "currency": "USD",
+      "quote_as_of": null,
+      "quote_time_source": "unknown"
+    }
+  ],
+  "retrieved_at": "2026-09-01T14:42:46Z",
+  "source": "snapshot",
+  "stale": true,
+  "account_id": "26000000",
+  "trd_env": "SIMULATE"
+}

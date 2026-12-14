@@ -1,0 +1,11 @@
+# Read-only Codex CLI safety profile for sm-executor.
+# Owned by root:sm-executor (0640).
+
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "disabled"
+model_reasoning_effort = "high"
+
+[features]
+shell_tool = false
+shell_snapshot = false

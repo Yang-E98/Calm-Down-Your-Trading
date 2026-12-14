@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompat 主题：per-app 语言切换（AppCompatDelegate）要求 Activity 继承 AppCompatActivity -->
+    <style name="Theme.StockManager" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

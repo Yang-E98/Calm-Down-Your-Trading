@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StockManagerReportV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "detail",
+    "stance",
+    "reasons",
+    "sources",
+    "data_as_of",
+    "unknowns",
+    "invalidation",
+    "insufficient_data",
+    "holding_views",
+    "eval_summary"
+  ],
+  "properties": {
+    "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "detail": { "type": "string", "minLength": 1 },
+    "stance": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "as_of", "url"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "as_of": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "data_as_of": { "type": "string" },
+    "unknowns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "invalidation": { "type": "string" },
+    "insufficient_data": { "type": "boolean" },
+    "holding_views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "thesis_summary",
+          "bull_case",
+          "bear_premortem",
+          "invalidation_condition",
+          "thesis_action",
+          "invalidation_reason",
+          "forecasts"
+        ],
+        "properties": {
+          "code": { "type": "string", "minLength": 4 },
+          "thesis_summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "bull_case": { "type": "string", "maxLength": 240 },
+          "bear_premortem": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "invalidation_condition": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "thesis_action": { "type": "string", "enum": ["maintain", "update", "invalidate"] },
+          "invalidation_reason": { "type": "string", "maxLength": 240 },
+          "forecasts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "horizon_trading_days",
+                "forecast_status",
+                "prob_outperform_spy",
+                "prob_basis",
+                "p10_excess_pct",
+                "p50_excess_pct",
+                "p90_excess_pct",
+                "interval_anchor",
+                "abstain_reason"
+              ],
+              "properties": {
+                "horizon_trading_days": { "type": "integer", "enum": [5, 21, 63] },
+                "forecast_status": {
+                  "type": "string",
+                  "enum": ["quantified", "abstained_insufficient_data"]
+                },
+                "prob_outperform_spy": {
+                  "type": ["string", "null"],
+                  "enum": [
+                    "0.05", "0.10", "0.15", "0.20", "0.25", "0.30", "0.35", "0.40", "0.45",
+                    "0.50", "0.55", "0.60", "0.65", "0.70", "0.75", "0.80", "0.85", "0.90", "0.95",
+                    null
+                  ]
+                },
+                "prob_basis": {
+                  "type": "string",
+                  "enum": [
+                    "unverified_neutral_default",
+                    "subjective_prior_adjustment",
+                    "insufficient_to_quantify"
+                  ]
+                },
+                "p10_excess_pct": { "type": ["string", "null"] },
+                "p50_excess_pct": { "type": ["string", "null"] },
+                "p90_excess_pct": { "type": ["string", "null"] },
+                "interval_anchor": {
+                  "type": "string",
+                  "enum": ["", "rv20_parametric_scale_unverified"]
+                },
+                "abstain_reason": { "type": "string", "maxLength": 240 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "eval_summary": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewed_forecasts_count",
+            "key_error_attribution",
+            "candidate_lessons"
+          ],
+          "properties": {
+            "reviewed_forecasts_count": { "type": "integer", "minimum": 0 },
+            "key_error_attribution": { "type": "string" },
+            "candidate_lessons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["horizon_trading_days", "summary"],
+                "properties": {
+                  "horizon_trading_days": { "type": "integer", "enum": [5, 21, 63] },
+                  "summary": { "type": "string", "minLength": 1, "maxLength": 240 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

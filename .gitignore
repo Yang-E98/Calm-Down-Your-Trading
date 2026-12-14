@@ -1,0 +1,24 @@
+# 敏感配置（含账号/推送 topic 等）
+backend/config.yaml
+
+# 运行时数据
+backend/data/
+
+# Go 构建产物
+backend/bin/
+*.exe
+
+# Android
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+*.keystore
+
+# 编辑器与系统文件
+.DS_Store
+.idea/
+*.swp
+
+android/.kotlin/

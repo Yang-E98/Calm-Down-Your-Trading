@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule pre-market Stock Manager daily_baseline (Mon-Fri 20:30 SGT, M2)
+
+[Timer]
+OnCalendar=Mon..Fri 20:30:00
+Persistent=false
+AccuracySec=30s
+Unit=stock-manager-baseline.service
+
+[Install]
+WantedBy=timers.target

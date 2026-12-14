@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stock Manager</string>
+
+    <!-- Tabs -->
+    <string name="tab_positions">持仓</string>
+    <string name="tab_plans">计划</string>
+    <string name="tab_reports">研报</string>
+    <string name="tab_audit">校准</string>
+    <string name="tab_settings">设置</string>
+    <string name="tab_hub">工作台</string>
+    <string name="btn_back">返回</string>
+
+    <!-- Positions -->
+    <string name="positions_empty_title">暂无持仓数据</string>
+    <string name="positions_empty_detail">后端连上 OpenD（或有离线快照）后这里会显示持仓。若后端处于降级状态，原因会显示在顶部。</string>
+    <string name="positions_flat_title">当前空仓</string>
+    <string name="positions_flat_detail">该账户当前没有持仓（已确认空仓，不是数据缺失）。</string>
+    <string name="position_qty_cost">持有 %1$s 股 · 成本 %2$s</string>
+    <string name="position_side_short">空头</string>
+    <string name="position_account_label">模拟账户 %1$s · %2$s</string>
+    <string name="positions_snapshot_banner">离线快照 · 数据截至 %1$s（OpenD 不可达，显示最近一份完整快照）</string>
+
+    <!-- Degraded states (HTTP 503 from /api/v1/positions) -->
+    <string name="degraded_selection_required">存在多个合格模拟账户，请在后端配置 trd.account_id 中指定一个。</string>
+    <string name="degraded_identity_unavailable">暂无账户身份：OpenD 离线且从未观察到账户目录。</string>
+    <string name="degraded_no_data">暂无实时数据，也没有可用的离线快照。</string>
+
+    <!-- Plans / rules -->
+    <string name="rules_empty_title">还没有交易计划</string>
+    <string name="rules_empty_detail">点右下角 + 为持仓设定目标价/止损价。到价时会推送通知，并附上你现在写下的理由。</string>
+    <string name="rule_falls_below">跌破 %1$s</string>
+    <string name="rule_rises_above">升破 %1$s</string>
+    <string name="rule_reason">理由：%1$s</string>
+    <string name="rule_triggered">已触发</string>
+    <string name="add_rule">新增规则</string>
+    <string name="dialog_new_plan">新增交易计划</string>
+    <string name="label_code">代码（如 US.AAPL / SG.D05）</string>
+    <string name="chip_stop_loss">跌破提醒（止损）</string>
+    <string name="chip_take_profit">升破提醒（止盈）</string>
+    <string name="label_trigger_price">触发价</string>
+    <string name="label_reason">理由（必填，触发时推送给你）</string>
+    <string name="err_code_required">请填写代码</string>
+    <string name="err_price_invalid">触发价无效</string>
+    <string name="err_reason_required">请写下理由——这是给未来的你的纪律提醒</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_saving">提交中…</string>
+    <string name="btn_cancel">取消</string>
+
+    <!-- Settings -->
+    <string name="settings_backend">后端连接</string>
+    <string name="label_backend_url">后端地址（Tailscale IP，如 http://100.x.y.z:8080）</string>
+    <string name="label_token">API Token（后端配置中的 http.auth_token）</string>
+    <string name="btn_save_test">保存并测试连接</string>
+    <string name="conn_status">连接状态</string>
+    <string name="status_backend">后端服务</string>
+    <string name="status_auth">API 鉴权</string>
+    <string name="status_opend">OpenD 网关</string>
+    <string name="btn_show">显示</string>
+    <string name="btn_hide">隐藏</string>
+    <string name="status_qot">行情已登录</string>
+    <string name="status_trd">交易已登录</string>
+    <string name="status_ok">正常</string>
+    <string name="status_down">未连接</string>
+    <string name="settings_hint">提示：手机与后端主机需加入同一个 Tailscale 网络。后端从笔记本迁移到小主机后，只需在此更新地址。</string>
+    <string name="settings_language">语言 / Language</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_english">English</string>
+    <string name="lang_chinese">中文</string>
+
+    <!-- Errors -->
+    <string name="err_connect">无法连接后端，请检查地址与 Tailscale 状态</string>
+    <string name="err_connect_with_url">无法连接 %1$s —— 请点击右侧「去配置」填入 VPS 的 Tailscale IP 与 Token</string>
+    <string name="btn_go_configure">去配置</string>
+    <string name="err_timeout">请求超时</string>
+    <string name="err_unauthorized">API Token 无效，请检查与后端配置是否一致</string>
+
+    <!-- Reports (M1/M2) -->
+    <string name="reports_empty_title">暂无研究报告</string>
+    <string name="reports_empty_detail">点击上方「生成组合研判」或等待每日盘前定时任务，报告完成后可在此阅读。</string>
+    <string name="report_exec_ready">执行器就绪</string>
+    <string name="report_exec_disabled">执行器未启用</string>
+    <string name="report_exec_paused">执行器已暂停：%1$s</string>
+    <string name="report_daily_quota">今日 %1$d/%2$d</string>
+    <string name="report_resume_after">预计恢复：%1$s</string>
+    <string name="btn_run_baseline">生成组合研判</string>
+    <string name="btn_resume_executor">解除熔断</string>
+    <string name="btn_close">关闭</string>
+    <string name="report_baseline_created">组合研判任务已入队</string>
+    <string name="report_executor_resumed">执行器熔断已解除</string>
+    <string name="report_action_failed">操作失败：</string>
+    <string name="report_task_meta">尝试 %1$d/%2$d · %3$s</string>
+    <string name="report_tap_to_read">点击阅读完整报告</string>
+    <string name="kind_daily_baseline">组合基准</string>
+    <string name="kind_daily_report">个股日报</string>
+    <string name="task_st_queued">排队中</string>
+    <string name="task_st_leased">执行中</string>
+    <string name="task_st_completed">已完成</string>
+    <string name="task_st_failed">失败</string>
+    <string name="task_st_expired">已过期</string>
+    <string name="stance_bullish">看多</string>
+    <string name="stance_bearish">看空</string>
+    <string name="stance_neutral">中性</string>
+    <string name="report_insufficient">资料不足（诚实降级）</string>
+    <string name="report_sec_reasons">依据</string>
+    <string name="report_sec_sources">来源</string>
+    <string name="report_sec_unknowns">未知项</string>
+    <string name="report_sec_invalidation">失效条件</string>
+
+    <!-- Real positions (read-only research context) -->
+    <string name="positions_mode_real">真实持仓（只读）</string>
+    <string name="positions_mode_paper">模拟盘</string>
+    <string name="real_positions_empty_title">暂无真实持仓数据</string>
+    <string name="real_positions_empty_detail">请确认设置页「API 鉴权」与 OpenD 均正常后下拉刷新。</string>
+    <string name="real_account_badge">%1$s · %2$s · %3$s</string>
+    <string name="funds_nav">总资产 (NAV)</string>
+    <string name="funds_market_val">持仓市值</string>
+    <string name="funds_cash_usd">原生 USD 现金</string>
+    <string name="real_positions_rate_limited">30 秒刷新冷却中，当前显示上一次拉取结果</string>
+    <string name="real_position_mv">市值 %1$s %2$s</string>
+    <string name="real_position_weights">占净值 %1$s · 美股 %2$s</string>
+    <string name="real_us_empty_title">返回的美股范围暂无持仓</string>
+    <string name="real_us_empty_detail">当前只读接口仅覆盖美股持仓范围；这不代表全账户无港股、新股或其他资产。</string>
+    <string name="real_coverage_line">覆盖口径：%1$s</string>
+    <string name="real_partial_warning">部分估值或覆盖不完整——缺失字段留空显示“—”，不补零。</string>
+    <string name="coverage_us_item">美股持仓：%1$s</string>
+    <string name="coverage_val_item">估值：%1$s</string>
+    <string name="coverage_quote_time_item">行情时间：%1$s</string>
+    <string name="cov_complete">完整</string>
+    <string name="cov_partial">部分</string>
+    <string name="cov_unavailable">不可用</string>
+    <string name="cov_broker_time">券商时间</string>
+    <string name="cov_unknown">未知</string>
+    <string name="cov_other">其他</string>
+    <string name="report_exec_unknown">执行器状态未知（加载失败）</string>
+    <string name="report_exec_loading">正在加载执行器状态…</string>
+    <string name="reports_load_failed_title">加载研报列表失败</string>
+    <string name="reports_load_failed_detail">请下拉重试；服务器上的历史研报不受影响。</string>
+    <string name="reports_stale_refresh_failed">刷新失败——当前展示本连接上一次成功拉取的旧数据</string>
+
+    <!-- M4B Reports v2 & Closing Eval -->
+    <string name="kind_closing_eval">盘后校准复盘</string>
+    <string name="btn_run_closing_eval">盘后校准复盘</string>
+    <string name="report_closing_eval_created">盘后校准复盘任务已入队</string>
+    <string name="report_sec_v2_holdings">当次登记的持仓论点与概率摘要</string>
+    <string name="report_sec_v2_eval">盘后校准审计摘要</string>
+    <string name="report_v2_reviewed_count">本次审阅已结算预测：%1$d 笔</string>
+    <string name="report_v2_error_attrib">核心偏差归因：%1$s</string>
+    <string name="report_v2_candidate_lessons">提炼观察记录</string>
+
+    <!-- Localized Action & Server Errors -->
+    <string name="err_holdout_gate">样本外留出集门禁未满足：须在该经验窗口之后积累至少 10 个非重叠独立留出簇（holdout N_eff ≥ 10）且留出集技能分 &gt; 0。</string>
+    <string name="err_subscription_capacity">OpenD 实时行情订阅额度已满，无法新增监控标的。</string>
+    <string name="err_duplicate_task">目标交易日已存在同类型分析任务。</string>
+    <string name="err_rate_limited">研究快照处于 30 秒冷却保护中，请稍后重试。</string>
+    <string name="err_analysis_busy">分析服务当前繁忙，请稍后重试。</string>
+    <string name="err_not_found">未找到请求的目标记录。</string>
+    <string name="err_report_not_ready">报告仍在执行中，尚未生成完毕。</string>
+    <string name="err_research_unavailable">研究上下文暂不可用（请检查 OpenD 连接状态）。</string>
+    <string name="err_server_http">服务端返回 HTTP %1$d</string>
+
+    <!-- M4B Audit / Murphy Scorecard / Theses / Forecasts / Lessons -->
+    <string name="audit_sub_scorecard">评分卡</string>
+    <string name="audit_sub_theses">论点</string>
+    <string name="audit_sub_forecasts">预测</string>
+    <string name="audit_sub_lessons">经验</string>
+    <string name="btn_settle_due">执行到期结算</string>
+    <string name="audit_settle_done">扫描到期 %1$d 笔 · 新结算 %2$d 笔 · 待补数据 %3$d 笔 · 作废 %4$d 笔</string>
+    <string name="audit_load_failed_title">加载该校准分区失败</string>
+    <string name="audit_load_failed_detail">请下拉重试；服务器上的历史研究与预测记录不受影响。</string>
+    <string name="audit_stale_refresh_failed">刷新失败——当前展示本连接上一次成功拉取的记录</string>
+
+    <!-- Scorecard -->
+    <string name="scorecard_spec_banner">结算规约：%1$s · 相对 SPY 超额收益为同窗口简单前复权收益差（未做 Beta 风险调整，非 CAPM Alpha）。</string>
+    <string name="spec_us_rth_close_v1">美股常规盘收盘前复权 (v1)</string>
+    <string name="spec_other">自定义结算规约</string>
+    <string name="horizon_days_title">%1$d 个交易日 (%1$dD)</string>
+    <string name="horizon_short">%1$dD</string>
+    <string name="scorecard_sample_accumulating">样本积累期 (独立簇 %1$d / 20)</string>
+    <string name="scorecard_sample_sufficient">样本簇达标 (独立簇 %1$d · 总笔数 %2$d)</string>
+    <string name="scorecard_sample_note_low">当前非重叠独立结算簇不足 20（N_eff = %1$d，原始已结算 = %2$d 笔）——仅供单案复盘归因，不做统计显著性推断。</string>
+    <string name="scorecard_window_line">结算样本窗：%1$s → %2$s</string>
+    <string name="scorecard_cnt_open">待结算</string>
+    <string name="scorecard_cnt_settled">已结算</string>
+    <string name="scorecard_cnt_abstained">诚实弃权</string>
+    <string name="scorecard_cnt_voided">客观作废</string>
+    <string name="scorecard_coverage_line">量化覆盖率：%1$s（数据不足的诚实弃权绝不作为预测错误惩罚）</string>
+    <string name="scorecard_no_settled_yet">当前尚无到期结算样本。待首个到期日美股常规盘收盘后，点击上方「执行到期结算」即可生成 Brier 与 Murphy 三分解成绩单。</string>
+    <string name="scorecard_metric_brier">Brier 得分 (越低越好)</string>
+    <string name="scorecard_metric_bss_fixed">相对 0.25 基准技能分</string>
+    <string name="scorecard_metric_bss_clim">气候基准技能分</string>
+    <string name="scorecard_metric_excess">相对 SPY 平均超额</string>
+    <string name="scorecard_clim_zero_unc">未定义（样本结果全同，不确定性项为 0）</string>
+    <string name="scorecard_murphy_title">Murphy (1973) 精确三分解（BS = REL − RES + UNC）</string>
+    <string name="scorecard_murphy_exact_ok">有理数恒等式精确成立</string>
+    <string name="scorecard_murphy_rel">REL 校准偏差 (↓越好)</string>
+    <string name="scorecard_murphy_res">RES 区分度 (↑越好)</string>
+    <string name="scorecard_murphy_unc">UNC 样本不确定性</string>
+    <string name="scorecard_bins_title">概率校准分档对照（视觉汇总）</string>
+    <string name="scorecard_bins_row">%1$s 档 · %2$d 笔 · 预测均值 %3$s vs 实际胜率 %4$s</string>
+    <string name="scorecard_bins_footnote">注：粗分档仅供视觉对照；上方 Murphy 恒等式严格按相等离散概率组精确计算。</string>
+    <string name="scorecard_exact_groups_title">精确离散概率组（代入 Murphy 恒等式）</string>
+    <string name="scorecard_exact_groups_row">预测 %1$s · %2$d 笔 · 实际胜率 %3$s · 平均超额 %4$s</string>
+
+    <!-- Theses -->
+    <string name="filter_all">全部 (%1$d)</string>
+    <string name="thesis_st_active">生效中</string>
+    <string name="thesis_st_invalidated">已失效</string>
+    <string name="thesis_st_superseded">已迭代</string>
+    <string name="thesis_st_other">其他</string>
+    <string name="thesis_act_maintain">维持原论点</string>
+    <string name="thesis_act_update">更新论点</string>
+    <string name="thesis_act_invalidate">触发失效</string>
+    <string name="theses_empty_title">当前筛选下暂无研究论点</string>
+    <string name="theses_empty_detail">运行盘前组合研判（v4）后，系统会在此登记每只持仓的核心论点、空头事前验尸与硬失效锚点。</string>
+    <string name="thesis_label_core">核心持仓论点</string>
+    <string name="thesis_label_bull">多头催化逻辑</string>
+    <string name="thesis_label_premortem">空头事前验尸（头号失败路径）</string>
+    <string name="thesis_label_invalidation">硬失效锚点</string>
+    <string name="thesis_label_inv_reason">失效原因：%1$s</string>
+    <string name="thesis_updated_at">更新于 %1$s</string>
+    <string name="btn_invalidate_thesis">标记论点失效</string>
+    <string name="dialog_invalidate_title">标记论点失效（%1$s）</string>
+    <string name="dialog_invalidate_notice">标记论点失效代表原买入/持有逻辑已被证伪。注意：此前已开出的所有待结算预测仍将保留并在原到期日正常结算。</string>
+    <string name="label_invalidate_reason">失效原因（必填）</string>
+    <string name="err_invalidate_reason_required">请填写该论点触及的具体失效原因</string>
+    <string name="thesis_invalidated_ok">已标记论点失效（既有待结算预测保持不变）</string>
+    <string name="dialog_recovery_toggle">同时登记恢复观察新论点 (recovery_thesis)</string>
+    <string name="label_recovery_summary">恢复观察核心逻辑</string>
+    <string name="label_recovery_premortem">恢复观察失败路径（事前验尸）</string>
+    <string name="label_recovery_invalidation">恢复观察新硬失效锚点</string>
+    <string name="err_recovery_fields_required">开启恢复观察论点时，请完整填写核心逻辑、失败路径与硬失效锚点。</string>
+
+    <!-- Forecasts -->
+    <string name="fc_st_open">待结算</string>
+    <string name="fc_st_settled">已结算</string>
+    <string name="fc_st_abstained">诚实弃权</string>
+    <string name="fc_st_voided">已作废</string>
+    <string name="fc_st_quantified">已量化</string>
+    <string name="fc_st_other">其他</string>
+    <string name="forecasts_empty_title">当前筛选下暂无预测记录</string>
+    <string name="forecasts_empty_detail">每次盘前组合研判（v4）完成后，会按 5D / 21D / 63D 三个期限登记不可变的概率预测或诚实弃权记录。</string>
+    <string name="fc_window_line">观察窗口：%1$s → %2$s</string>
+    <string name="fc_entry_closes">起点原始收盘：个股 %1$s · SPY %2$s</string>
+    <string name="fc_prob_line">跑赢 SPY 主观概率：%1$s（%2$s）</string>
+    <string name="fc_basis_subjective">基于基本面/量价的主观先验调整</string>
+    <string name="fc_basis_neutral">工程默认中性先验（非已验证历史胜率）</string>
+    <string name="fc_basis_insufficient">关键数据缺失，不予量化</string>
+    <string name="fc_basis_other">其他依据</string>
+    <string name="fc_interval_line">超额收益分位 [P10 / P50 / P90]：%1$s / %2$s / %3$s（%4$s）</string>
+    <string name="fc_anchor_rv20">RV20 参数波动率缩放，未经实证校准</string>
+    <string name="fc_anchor_other">自定义区间锚点</string>
+    <string name="fc_abstain_banner">诚实弃权（缺数保护门禁）：%1$s</string>
+    <string name="fc_pending_missing_close">到期日常规盘收盘价待补齐——保持待结算状态（绝不误判为长期停牌作废）。</string>
+    <string name="fc_pending_generic">处于结算数据补齐宽限期内，保持待结算。</string>
+    <string name="fc_void_delisted">客观作废：确认无终值常规收盘价退市</string>
+    <string name="fc_void_halted">客观作废：经证实连续停牌逾 10 个交易日宽限期</string>
+    <string name="fc_void_corp_action">客观作废：存在未决特殊公司行动因子</string>
+    <string name="fc_void_other">客观作废：客观不可结算异常</string>
+    <string name="fc_eval_outcome_win">跑赢 SPY</string>
+    <string name="fc_eval_outcome_loss">未跑赢 SPY</string>
+    <string name="fc_eval_header">已结算：%1$s · 单笔 Brier %2$s</string>
+    <string name="fc_eval_returns">区间前复权收益（截止 %4$s）：个股 %1$s vs SPY %2$s · 超额 %3$s</string>
+    <string name="fc_eval_closes_detail">截止日复权收盘——个股：%1$s → %2$s（原始 %3$s → %4$s）· SPY：%5$s → %6$s</string>
+
+    <!-- Lessons -->
+    <string name="lessons_governance_banner">防过拟合三级治理：单案复盘提示（独立簇 &lt; 20）→ 待验证候选（归纳簇 ≥ 20 且技能分 &gt; 0）→ 正式启发式（后续独立留出簇 ≥ 10、技能分 &gt; 0 且经人工确认）。</string>
+    <string name="lessons_empty_title">暂无校准复盘经验</string>
+    <string name="lessons_empty_detail">待预测到期结算并运行「盘后校准复盘」后，系统会在此沉淀偏差归因与受留出集约束的候选观察。</string>
+    <string name="lesson_st_episodic">单案复盘提示（样本簇 &lt; 20，禁止泛化）</string>
+    <string name="lesson_st_candidate">待验证候选（须经独立留出集检验与人工确认）</string>
+    <string name="lesson_st_approved">人工确认启发式（非统计显著性证明）</string>
+    <string name="lesson_st_rejected">已驳回</string>
+    <string name="lesson_st_other">其他</string>
+    <string name="lesson_in_sample_meta">归纳窗：独立簇 %1$d（总 %2$d 笔）· 技能分 %3$s · %4$s → %5$s</string>
+    <string name="lesson_holdout_meta">留出窗：独立簇 %1$d · 技能分 %2$s · %3$s → %4$s</string>
+    <string name="lesson_approval_note">审批备注：%1$s</string>
+    <string name="btn_approve_lesson">核验留出集并批准</string>
+    <string name="dialog_approve_lesson_title">晋升候选经验（%1$dD）</string>
+    <string name="dialog_approve_lesson_notice">提交后后端将确定性核验该经验冻结日期之后的非重叠留出集（须满足留出独立簇 N_eff ≥ 10 且留出集技能分 &gt; 0），未达标将拒绝晋升。</string>
+    <string name="label_approve_note">审批备注（选填）</string>
+    <string name="lesson_approved_ok">已通过样本外留出集门禁并晋升为正式启发式</string>
+
+    <!-- Modular Hub & Architectural Extensibility -->
+    <string name="hub_intro_banner">模块化工作台：底部固定 5 大核心导航保持专注，新增的运维诊断、扩展研判与算力模块统一挂载于此，为后续功能迭代预留充足架构余量。</string>
+    <string name="hub_section_online">已上线模块</string>
+    <string name="hub_section_slots">预留架构扩展槽位 (%1$d)</string>
+    <string name="hub_slots_expand">展开槽位</string>
+    <string name="hub_slots_collapse">收起</string>
+    <string name="hub_badge_online">已上线</string>
+    <string name="hub_badge_slot">预留槽位</string>
+    <string name="hub_mod_system_title">网关、市场与通知队列</string>
+    <string name="hub_mod_system_sub">OpenD 美/港/沪深实时盘口时段、登录态及双通道推送队列健康度</string>
+    <string name="hub_mod_conn_title">后端连接、鉴权与语言</string>
+    <string name="hub_mod_conn_sub">Tailscale 私网地址、API Token 与中英双语即时切换</string>
+    <string name="hub_mod_ops_title">分析运维、熔断与回滚预备</string>
+    <string name="hub_mod_ops_sub">每日额度、连续失败熔断诊断、手动恢复及 M4B→M4A 协同回滚预备</string>
+    <string name="hub_slot_portfolio_title">组合深度复盘 (portfolio_review)</string>
+    <string name="hub_slot_portfolio_sub">提示词模板已就绪；需待跨市场新数据范围审批后启用。</string>
+    <string name="hub_slot_scan_title">观察池与市场扫描 (market_scan)</string>
+    <string name="hub_slot_scan_sub">预留给确定性观察池扫描；严格遵循只研判不下单红线。</string>
+    <string name="hub_slot_strategy_title">策略迭代复盘 (strategy_review)</string>
+    <string name="hub_slot_strategy_sub">受防过拟合门禁保护：须积累 ≥10 个可验证样本后方可提议规则微调。</string>
+    <string name="hub_slot_compute_title">离线回测与本地算力节点 (RTX 4090)</string>
+    <string name="hub_slot_compute_sub">预留给 MSI RTX 4090 本地模型实验与历史回测结果接入。</string>
+
+    <!-- Market Sessions & System Diagnostics -->
+    <string name="mkt_state_none">休市</string>
+    <string name="mkt_state_auction">竞价时段</string>
+    <string name="mkt_state_waiting_open">待开盘</string>
+    <string name="mkt_state_morning">早盘交易</string>
+    <string name="mkt_state_rest">午间休市</string>
+    <string name="mkt_state_open">盘中交易</string>
+    <string name="mkt_state_closed">已收盘</string>
+    <string name="mkt_state_premarket">盘前交易</string>
+    <string name="mkt_state_premarket_end">盘前结束</string>
+    <string name="mkt_state_afterhours">盘后交易</string>
+    <string name="mkt_state_afterhours_end">盘后结束</string>
+    <string name="mkt_state_night_open">夜盘交易</string>
+    <string name="mkt_state_night_end">夜盘收盘</string>
+    <string name="mkt_state_unknown">状态 #%1$d</string>
+    <string name="sys_card_gateway">服务与 OpenD 网关状态</string>
+    <string name="sys_executor_configured">分析执行器配置</string>
+    <string name="sys_opend_ver">OpenD 版本</string>
+    <string name="sys_backend_time">后端时钟</string>
+    <string name="sys_opend_time">网关时钟</string>
+    <string name="sys_card_markets">三大市场实时交易时段</string>
+    <string name="sys_mkt_us">美股 (US)</string>
+    <string name="sys_mkt_hk">港股 (HK)</string>
+    <string name="sys_mkt_sh">沪深 (SH)</string>
+    <string name="sys_opend_unavailable">OpenD 未连接，暂无法读取实时市场时段。</string>
+    <string name="sys_card_outboxes">双通道通知推送队列</string>
+    <string name="sys_outbox_trigger">规则触发通知</string>
+    <string name="sys_outbox_analysis">研报完成通知</string>
+    <string name="sys_outbox_counts">待发 %1$d · 发送中 %2$d · 阻塞 %3$d</string>
+
+    <!-- Ops & Rollback Prep -->
+    <string name="ops_card_breaker">执行器配额与熔断监控</string>
+    <string name="ops_daily_day">配额统计日</string>
+    <string name="ops_daily_usage">今日已领用</string>
+    <string name="ops_failures">熔断保护健康</string>
+    <string name="ops_last_error">最近执行器错误：%1$s</string>
+    <string name="ops_card_rollback">M4B → M4A 协同降级回滚预备</string>
+    <string name="ops_rollback_desc">应急运维工具：在切回 M4A 旧版二进制前，一键终止未决 v2 任务、清理租约并将默认组合研判契约切回 v1（保留全部已落库历史论点与预测）。</string>
+    <string name="btn_prepare_rollback">执行回滚预备</string>
+    <string name="dialog_rollback_title">确认执行 M4B → M4A 回滚预备？</string>
+    <string name="label_rollback_reason">回滚原因备注（记入服务端审计日志）</string>
+    <string name="ops_rollback_done">回滚预备已完成：终止未决 M4B 任务 %1$d 个 · 默认基准契约已设为 v%2$d</string>
+
+    <!-- Holding 360° Sheet & Extended Position Metadata -->
+    <string name="funds_gross_exposure">总敞口倍数</string>
+    <string name="funds_basis_line">资金口径：%1$s · 现金口径：%2$s</string>
+    <string name="basis_currency_usd">券商折算 USD 总计</string>
+    <string name="basis_cash_native_usd">原生美元现金</string>
+    <string name="inst_type_equity">正股</string>
+    <string name="inst_type_trust">ETF/基金</string>
+    <string name="position_tap_360">点击查看个股 360° 计划、论点与预测全景</string>
+    <string name="holding_360_title">%1$s · 个股 360° 决策全景</string>
+    <string name="holding_360_quote_asof">行情时间 %1$s</string>
+    <string name="holding_360_actions_plan">设价格计划</string>
+    <string name="holding_360_actions_report">生成个股日报</string>
+    <string name="holding_360_report_queued">%1$s 个股日报已入队（可在研报页查看进度）</string>
+    <string name="holding_360_sec_plans">纪律交易计划 (%1$d)</string>
+    <string name="holding_360_no_plans">尚未为该标的设定确定性到价提醒规则。</string>
+    <string name="holding_360_sec_thesis">当前生效持仓论点</string>
+    <string name="holding_360_no_thesis">暂未登记该标的的生效研究论点。</string>
+    <string name="holding_360_sec_forecasts">最新多期限概率预测</string>
+    <string name="holding_360_no_forecasts">暂未登记该标的的 5D/21D/63D 预测记录。</string>
+
+    <!-- Plans Sub-Tabs & Trigger Outbox -->
+    <string name="plans_sub_rules">价格规则 (%1$d)</string>
+    <string name="plans_sub_outbox">触发推送队列</string>
+    <string name="rule_filter_active">监控待触发 (%1$d)</string>
+    <string name="rule_filter_triggered">已触发 (%1$d)</string>
+    <string name="rule_mon_monitored">实时监控中</string>
+    <string name="rule_mon_unmonitored">未监控（订阅额度受限）</string>
+    <string name="rule_created_at">创建于 %1$s</string>
+    <string name="outbox_summary_line">待发 %1$d · 发送中 %2$d · 阻塞 %3$d</string>
+    <string name="outbox_privacy_note">最小隐私视图：队列状态接口绝不回传触发价格与个人理由原文。</string>
+    <string name="outbox_empty_title">当前无积压或阻塞的触发推送</string>
+    <string name="outbox_empty_detail">已送达的通知不会在此驻留；若推送通道发生永久阻塞，可在此一键重新投递。</string>
+    <string name="outbox_st_pending">待发送</string>
+    <string name="outbox_st_sending">发送中</string>
+    <string name="outbox_st_blocked">已阻塞</string>
+    <string name="outbox_item_meta">尝试 %1$d 次 · %2$s</string>
+    <string name="outbox_block_reason">阻塞原因：%1$s</string>
+    <string name="btn_requeue_event">重新投递</string>
+    <string name="outbox_requeued_ok">已将该触发通知重新排入发送队列</string>
+
+    <!-- Single-Stock Daily Report & Analysis Outbox -->
+    <string name="btn_run_daily_report">个股日报</string>
+    <string name="report_daily_report_created">个股日报任务已入队（%1$s）</string>
+    <string name="report_outbox_banner">研报推送队列：待发 %1$d · 发送中 %2$d · 阻塞 %3$d</string>
+    <string name="dialog_daily_report_title">生成个股深度日报 (daily_report)</string>
+    <string name="dialog_daily_report_pick">从当前美股持仓快捷选择：</string>
+    <string name="label_us_symbol">美股代码（仅支持 US.xxx，如 US.AAPL）</string>
+    <string name="err_us_symbol_invalid">请输入以 US. 开头的美股代码（如 US.AAPL）</string>
+    <string name="report_task_completed_meta">模板 %1$s · 交易日 %2$s</string>
+
+    <!-- U3/U4 Research Query Window & Holding 360° Section States -->
+    <string name="filter_all_plain">全部</string>
+    <string name="forecasts_window_note">服务端查询窗口：最近 %1$d 条匹配记录（当前返回 %2$d 条）</string>
+    <string name="btn_expand_forecast_window">展开至最近 %1$d 条</string>
+    <string name="holding_360_research_loading">正在加载研究记录…</string>
+    <string name="holding_360_research_failed">研究记录加载失败，未返回空数据结果。</string>
+    <string name="holding_360_research_stale_time">刷新失败，以下为缓存快照（上次成功：%1$s）</string>
+    <string name="holding_360_research_stale">刷新失败，以下为缓存快照</string>
+    <string name="btn_retry_short">重试</string>
+
+    <!-- M5 Watchlist Signals, 5-Dimension Rationale, Moomoo Sync & M5→M4B Rollback -->
+    <string name="tab_signals">预测表</string>
+    <string name="tab_why">理由表</string>
+    <string name="hub_mod_watchlist_title">自选池管理与 Moomoo 同步</string>
+    <string name="hub_mod_watchlist_sub">同步 Moomoo 自选分组、手动增删美股/新加坡标的及行情支持度</string>
+    <string name="hub_mod_reports_title">分析研报与任务中心 (v1–v3)</string>
+    <string name="hub_mod_reports_sub">触发组合基准研判 (v2/v3)、个股日报、盘后校准与查阅完整研报</string>
+    <string name="hub_mod_audit_title">预测校准与 Murphy 审计</string>
+    <string name="hub_mod_audit_sub">结算到期预测、检视 5/21/63D 评分卡、研究论点与经验门禁</string>
+    <string name="m5_guardrail_default">所有信号与概率均为相对 US.SPY 的未校准主观研究判断（非胜率承诺、严禁自动跟单），请在 Moomoo 客户端人工独立决策。</string>
+    <string name="m5_btn_run_v3">生成 M5 自选池研判 (v3)</string>
+    <string name="m5_v3_queued">M5 自选池基准研判 (v3) 任务已入队</string>
+    <string name="m5_as_of_line">数据时间 %1$s · 默认契约 v%2$d · 基准 %3$s</string>
+    <string name="m5_filter_all">全部 (%1$d)</string>
+    <string name="m5_filter_held">持仓 (%1$d)</string>
+    <string name="m5_filter_us">美股 (%1$d)</string>
+    <string name="m5_filter_sg">新加坡 (%1$d)</string>
+    <string name="m5_filter_buy">强买·买 (%1$d)</string>
+    <string name="m5_filter_sell">卖·强卖 (%1$d)</string>
+    <string name="m5_filter_rebound">确认企稳回升 (%1$d)</string>
+    <string name="m5_filter_risk">红旗·覆盖未知 (%1$d)</string>
+    <string name="m5_badge_held_wt">持仓 %1$s%%</string>
+    <string name="m5_badge_held">持仓</string>
+    <string name="m5_badge_sg_unsupported">SG 行情未开通</string>
+    <string name="m5_badge_lev_etf">杠杆/反向 ETF（强买受限）</string>
+    <string name="m5_badge_clamped">服务端钳制自 %1$s（%2$s）</string>
+    <string name="m5_badge_post_shock">盘后/盘前新冲击（待正盘确认）</string>
+    <string name="m5_badge_flow_stale">旧交易日/待刷新证据</string>
+    <string name="m5_rating_strong_buy">强烈买入</string>
+    <string name="m5_rating_buy">买入</string>
+    <string name="m5_rating_neutral">中性观望</string>
+    <string name="m5_rating_sell">卖出减仓</string>
+    <string name="m5_rating_strong_sell">强烈卖出</string>
+    <string name="m5_rating_abstain">不评级 (ABSTAIN)</string>
+    <string name="m5_col_prob_line">跑赢 %1$s 主观概率（未校准）：21D %2$s · 5D %3$s · 63D %4$s</string>
+    <string name="m5_col_price_line">现价 %1$s (%2$s) · 盘前 %3$s (%4$s)</string>
+    <string name="m5_col_flow_line">正盘资金流：%1$s [%2$s]</string>
+    <string name="m5_col_safety_line">安全门禁：%1$s · 恐慌回升：%2$s</string>
+    <string name="m5_flow_src_3212">OpenD 3212/3211 分档净流入</string>
+    <string name="m5_flow_src_ohlcv">日线量价代理 (OHLCV)</string>
+    <string name="m5_flow_src_none">暂无正盘资金流</string>
+    <string name="m5_tap_for_why">点击查看五维理由并可将失效条件一键转存为价格提醒</string>
+    <string name="m5_empty_title">当前筛选下暂无自选池信号</string>
+    <string name="m5_empty_detail">可切换筛选标签、前往工作台同步 Moomoo 自选，或触发一次 M5 自选池研判 (v3)。</string>
+    <string name="m5_why_focused_banner">当前定位标的：%1$s</string>
+    <string name="m5_why_clear_focus">显示全部</string>
+    <string name="m5_why_dim_fundamental">1. 基本面与估值（含已核验 SBC 经济自由现金流）</string>
+    <string name="m5_why_dim_flow">2. 已收盘正盘 (RTH_COMPLETED) 资金流与量价证据</string>
+    <string name="m5_why_dim_safety">3. 财务安全红旗门禁与品种护栏</string>
+    <string name="m5_why_dim_counter">4. 反方证伪视角 (Counter-Case)</string>
+    <string name="m5_why_dim_invalidation">5. 明确失效条件 (Invalidation)</string>
+    <string name="m5_why_flow_meta">正盘日期 %1$s · RTH_COMPLETED · 采样 %2$s</string>
+    <string name="m5_why_no_signal">尚未生成 M5 v3 研判理由或当前市场行情未开通（保持 ABSTAIN）。</string>
+    <string name="m5_btn_prefill_rule">一键转存价格提醒规则</string>
+    <string name="m5_wl_sync_btn">从 Moomoo 同步自选股 (3222/3213)</string>
+    <string name="m5_wl_sync_done">同步完成：读取 %1$d 只（新增 %2$d、更新 %3$d · 当前生效 %4$d 只）</string>
+    <string name="m5_wl_sync_done_cov">%1$s · %2$s</string>
+    <string name="m5_wl_cov_fallback">实盘持仓使用离线快照</string>
+    <string name="m5_wl_cov_select_acct">实盘持仓未合并（存在多个实盘账户，需配置研究账户）</string>
+    <string name="m5_wl_cov_no_acct">实盘持仓未合并（未找到合格实盘美股账户）</string>
+    <string name="m5_wl_cov_id_mismatch">实盘持仓未合并（券商返回账户身份不符）</string>
+    <string name="m5_wl_cov_disconnected">实盘持仓未合并（OpenD 未连接）</string>
+    <string name="m5_wl_cov_unavailable">实盘持仓暂不可用</string>
+    <string name="m5_wl_add_title">手动添加自选股（支持 US.xxx / SG.xxx）</string>
+    <string name="m5_wl_code_label">标的代码（如 US.NVDA 或 SG.D05）</string>
+    <string name="m5_wl_name_label">显示名称（选填）</string>
+    <string name="m5_wl_subtype_equity">正股 / ADR</string>
+    <string name="m5_wl_subtype_etf">普通 ETF</string>
+    <string name="m5_wl_subtype_lev">杠杆 / 反向 ETF</string>
+    <string name="m5_wl_btn_add">添加 / 更新标的</string>
+    <string name="m5_wl_added_ok">已保存 %1$s（%2$s）</string>
+    <string name="m5_wl_removed_ok">已从自选池移除 %1$s</string>
+    <string name="m5_wl_btn_remove">移除</string>
+    <string name="m5_wl_err_code">请输入合法的 US.xxx 或 SG.xxx 标的代码</string>
+    <string name="ops_card_rollback_m5">M5 → M4B 协同降级回滚预备</string>
+    <string name="ops_rollback_m5_desc">应急运维工具：在切回 M4B (4dd9281) 二进制前，一键终止未决 v3 任务、清理租约并将默认组合基准契约切回 v2（完整保留自选池与历史快照）。</string>
+    <string name="btn_prepare_rollback_m5">执行 M5→M4B 回滚预备</string>
+    <string name="dialog_rollback_m5_title">确认执行 M5 → M4B 回滚预备？</string>
+    <string name="ops_rollback_m5_done">M5 回滚预备已完成：终止未决 v3 任务 %1$d 个 · 默认基准契约已设为 v%2$d</string>
+    <string name="report_sec_v3_signals">M5 自选池信号与五维理由 (%1$d)</string>
+</resources>

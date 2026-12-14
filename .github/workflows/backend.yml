@@ -1,0 +1,44 @@
+# Phase 1 可复现测试环境
+# Win11 开发机 CGO 被禁无法跑 -race，本 workflow 是中立的可复现 runner。
+name: backend
+
+on:
+  push:
+    branches: [dev, main, "feature/**"]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+      # setup-go v5 仅解析 go 行；显式安装推荐版本并断言与 toolchain 行一致。
+- name: Toolchain
+        run: |
+          go version
+          expected=$(awk '$1 == "toolchain" {print $2}' go.mod)
+          test -n "$expected"
+          test "$(go env GOVERSION)" = "$expected"
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Test (race)
+        run: go test -race ./...
+      # 纯 Go Windows 产物仅验证编译，不连接 OpenD、不部署。
+- name: Windows cross-build
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -o "$RUNNER_TEMP/stock-manager.exe" ./cmd/server

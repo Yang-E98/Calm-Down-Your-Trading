@@ -1,0 +1,11 @@
+[Unit]
+Description=Trigger pre-market Stock Manager daily_baseline analysis (M2)
+After=network-online.target tailscaled.service stock-manager.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/opt/stock-manager/scripts/sm-trigger-baseline.sh
+NoNewPrivileges=true
+PrivateTmp=true

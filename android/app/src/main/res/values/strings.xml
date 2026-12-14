@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 默认语言：英文。中文见 values-zh/strings.xml -->
+<resources>
+    <string name="app_name">Stock Manager</string>
+
+    <!-- Tabs -->
+    <string name="tab_positions">Positions</string>
+    <string name="tab_plans">Plans</string>
+    <string name="tab_reports">Reports</string>
+    <string name="tab_audit">Audit</string>
+    <string name="tab_settings">Settings</string>
+    <string name="tab_hub">Hub</string>
+    <string name="btn_back">Back</string>
+
+    <!-- Positions -->
+    <string name="positions_empty_title">No position data yet</string>
+    <string name="positions_empty_detail">Positions will appear once the backend can reach OpenD (or has an offline snapshot). If the backend reports a degraded state, the reason shows at the top.</string>
+    <string name="positions_flat_title">No open positions</string>
+    <string name="positions_flat_detail">This account currently holds no positions (verified — not missing data).</string>
+    <string name="position_qty_cost">Qty %1$s · Cost %2$s</string>
+    <string name="position_side_short">SHORT</string>
+    <string name="position_account_label">Paper account %1$s · %2$s</string>
+    <string name="positions_snapshot_banner">Offline snapshot · data as of %1$s (OpenD unreachable; showing the last complete batch)</string>
+
+    <!-- Degraded states (HTTP 503 from /api/v1/positions) -->
+    <string name="degraded_selection_required">Multiple eligible paper accounts. Set trd.account_id in the backend config to choose one.</string>
+    <string name="degraded_identity_unavailable">No account identity available yet: OpenD is offline and no account catalog has ever been observed.</string>
+    <string name="degraded_no_data">No live data and no offline snapshot available yet.</string>
+
+    <!-- Plans / rules -->
+    <string name="rules_empty_title">No trading plans yet</string>
+    <string name="rules_empty_detail">Tap + to set a target or stop-loss price for a holding. When it triggers, you\'ll get a notification with the reason you write down now.</string>
+    <string name="rule_falls_below">Falls below %1$s</string>
+    <string name="rule_rises_above">Rises above %1$s</string>
+    <string name="rule_reason">Reason: %1$s</string>
+    <string name="rule_triggered">Triggered</string>
+    <string name="add_rule">Add plan</string>
+    <string name="dialog_new_plan">New trading plan</string>
+    <string name="label_code">Symbol (e.g. US.AAPL / SG.D05)</string>
+    <string name="chip_stop_loss">Alert below (stop-loss)</string>
+    <string name="chip_take_profit">Alert above (take-profit)</string>
+    <string name="label_trigger_price">Trigger price</string>
+    <string name="label_reason">Reason (required, pushed back to you on trigger)</string>
+    <string name="err_code_required">Please enter a symbol</string>
+    <string name="err_price_invalid">Invalid trigger price</string>
+    <string name="err_reason_required">Write down your reason — a discipline reminder for your future self</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_saving">Saving…</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Settings -->
+    <string name="settings_backend">Backend connection</string>
+    <string name="label_backend_url">Backend URL (Tailscale IP, e.g. http://100.x.y.z:8080)</string>
+    <string name="label_token">API token (http.auth_token in backend config)</string>
+    <string name="btn_save_test">Save &amp; test connection</string>
+    <string name="conn_status">Connection status</string>
+    <string name="status_backend">Backend service</string>
+    <string name="status_auth">API authentication</string>
+    <string name="status_opend">OpenD gateway</string>
+    <string name="btn_show">Show</string>
+    <string name="btn_hide">Hide</string>
+    <string name="status_qot">Quotes logged in</string>
+    <string name="status_trd">Trading logged in</string>
+    <string name="status_ok">OK</string>
+    <string name="status_down">Not connected</string>
+    <string name="settings_hint">Tip: your phone and the backend host must join the same Tailscale network. After migrating the backend to a mini PC, just update the URL here.</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_chinese">中文</string>
+
+    <!-- Errors -->
+    <string name="err_connect">Cannot reach the backend. Check the URL and Tailscale status.</string>
+    <string name="err_connect_with_url">Cannot reach %1$s — tap Configure to set your VPS Tailscale IP &amp; token.</string>
+    <string name="btn_go_configure">Configure</string>
+    <string name="err_timeout">Request timed out</string>
+    <string name="err_unauthorized">Invalid API token. Check it matches the backend config.</string>
+
+    <!-- Reports (M1/M2) -->
+    <string name="reports_empty_title">No research reports yet</string>
+    <string name="reports_empty_detail">Tap \"Run Baseline\" above or wait for the scheduled pre-market task to generate a portfolio report.</string>
+    <string name="report_exec_ready">Executor ready</string>
+    <string name="report_exec_disabled">Executor disabled</string>
+    <string name="report_exec_paused">Executor paused: %1$s</string>
+    <string name="report_daily_quota">Today %1$d/%2$d</string>
+    <string name="report_resume_after">Auto-resume after %1$s</string>
+    <string name="btn_run_baseline">Run Baseline</string>
+    <string name="btn_resume_executor">Resume</string>
+    <string name="btn_close">Close</string>
+    <string name="report_baseline_created">Portfolio baseline task queued</string>
+    <string name="report_executor_resumed">Executor circuit breaker cleared</string>
+    <string name="report_action_failed">Action failed: </string>
+    <string name="report_task_meta">Attempt %1$d/%2$d · %3$s</string>
+    <string name="report_tap_to_read">Tap to read report</string>
+    <string name="kind_daily_baseline">Portfolio Baseline</string>
+    <string name="kind_daily_report">Daily Report</string>
+    <string name="task_st_queued">Queued</string>
+    <string name="task_st_leased">Running</string>
+    <string name="task_st_completed">Completed</string>
+    <string name="task_st_failed">Failed</string>
+    <string name="task_st_expired">Expired</string>
+    <string name="stance_bullish">Bullish</string>
+    <string name="stance_bearish">Bearish</string>
+    <string name="stance_neutral">Neutral</string>
+    <string name="report_insufficient">Insufficient data (honest degradation)</string>
+    <string name="report_sec_reasons">Reasons</string>
+    <string name="report_sec_sources">Sources</string>
+    <string name="report_sec_unknowns">Unknowns</string>
+    <string name="report_sec_invalidation">Invalidation</string>
+
+    <!-- Real positions (read-only research context) -->
+    <string name="positions_mode_real">Real (Read-only)</string>
+    <string name="positions_mode_paper">Paper</string>
+    <string name="real_positions_empty_title">No real-account data yet</string>
+    <string name="real_positions_empty_detail">Pull down to refresh once API authentication succeeds and OpenD is connected.</string>
+    <string name="real_account_badge">%1$s · %2$s · %3$s</string>
+    <string name="funds_nav">Total Assets</string>
+    <string name="funds_market_val">Market Val</string>
+    <string name="funds_cash_usd">USD Cash</string>
+    <string name="real_positions_rate_limited">Showing last snapshot (30s refresh cooldown active)</string>
+    <string name="real_position_mv">MV %1$s %2$s</string>
+    <string name="real_position_weights">NAV %1$s · US %2$s</string>
+    <string name="real_us_empty_title">No US holdings returned</string>
+    <string name="real_us_empty_detail">No positions were returned in the US research scope. Non-US holdings or cash may still exist in this account.</string>
+    <string name="real_coverage_line">Scope: %1$s</string>
+    <string name="real_partial_warning">Partial coverage or valuation — missing fields stay blank and are not zero-filled.</string>
+    <string name="coverage_us_item">US holdings: %1$s</string>
+    <string name="coverage_val_item">Valuation: %1$s</string>
+    <string name="coverage_quote_time_item">Quote time: %1$s</string>
+    <string name="cov_complete">complete</string>
+    <string name="cov_partial">partial</string>
+    <string name="cov_unavailable">unavailable</string>
+    <string name="cov_broker_time">broker time</string>
+    <string name="cov_unknown">unknown</string>
+    <string name="cov_other">other</string>
+    <string name="report_exec_unknown">Executor status unknown (load failed)</string>
+    <string name="report_exec_loading">Loading executor status…</string>
+    <string name="reports_load_failed_title">Failed to load reports</string>
+    <string name="reports_load_failed_detail">Pull down to retry. Existing reports on the server are unaffected.</string>
+    <string name="reports_stale_refresh_failed">Refresh failed — showing last cached tasks &amp; status from this connection.</string>
+
+    <!-- M4B Reports v2 & Closing Eval -->
+    <string name="kind_closing_eval">Closing Evaluation</string>
+    <string name="btn_run_closing_eval">Run Closing Eval</string>
+    <string name="report_closing_eval_created">Closing calibration task queued</string>
+    <string name="report_sec_v2_holdings">Registered Theses &amp; Forecasts</string>
+    <string name="report_sec_v2_eval">Calibration Audit Summary</string>
+    <string name="report_v2_reviewed_count">Reviewed settled forecasts: %1$d</string>
+    <string name="report_v2_error_attrib">Error attribution: %1$s</string>
+    <string name="report_v2_candidate_lessons">Candidate observations</string>
+
+    <!-- Localized Action & Server Errors -->
+    <string name="err_holdout_gate">Holdout validation gate not met: requires at least 10 non-overlapping post-window clusters and positive holdout skill score.</string>
+    <string name="err_subscription_capacity">OpenD quote subscription quota is full; cannot monitor additional symbols.</string>
+    <string name="err_duplicate_task">A task of this kind already exists for the target trading date.</string>
+    <string name="err_rate_limited">Research snapshot 30s cooldown active — please retry shortly.</string>
+    <string name="err_analysis_busy">Analysis service is busy — please retry in a moment.</string>
+    <string name="err_not_found">Requested record was not found.</string>
+    <string name="err_report_not_ready">Report is still running and not ready yet.</string>
+    <string name="err_research_unavailable">Research context is currently unavailable (check OpenD connection).</string>
+    <string name="err_server_http">Server returned HTTP %1$d</string>
+
+    <!-- M4B Audit / Murphy Scorecard / Theses / Forecasts / Lessons -->
+    <string name="audit_sub_scorecard">Scorecard</string>
+    <string name="audit_sub_theses">Theses</string>
+    <string name="audit_sub_forecasts">Forecasts</string>
+    <string name="audit_sub_lessons">Lessons</string>
+    <string name="btn_settle_due">Settle Due</string>
+    <string name="audit_settle_done">Scanned %1$d due · Settled %2$d · Pending data %3$d · Voided %4$d</string>
+    <string name="audit_load_failed_title">Failed to load audit section</string>
+    <string name="audit_load_failed_detail">Pull down to retry. Existing research records on the server are unaffected.</string>
+    <string name="audit_stale_refresh_failed">Refresh failed — showing last cached records from this connection.</string>
+
+    <!-- Scorecard -->
+    <string name="scorecard_spec_banner">Spec: %1$s · Excess return vs SPY is simple forward-adjusted return (unadjusted for Beta, not CAPM Alpha).</string>
+    <string name="spec_us_rth_close_v1">US Regular Close (Cutoff Forward-Adj v1)</string>
+    <string name="spec_other">Custom settlement spec</string>
+    <string name="horizon_days_title">%1$d Trading Days (%1$dD)</string>
+    <string name="horizon_short">%1$dD</string>
+    <string name="scorecard_sample_accumulating">Accumulating (N_eff %1$d / 20)</string>
+    <string name="scorecard_sample_sufficient">Sufficient (N_eff %1$d · N %2$d)</string>
+    <string name="scorecard_sample_note_low">Fewer than 20 non-overlapping clusters (N_eff = %1$d, raw settled = %2$d) — episodic attribution only, no statistical skill inference.</string>
+    <string name="scorecard_window_line">Window: %1$s → %2$s</string>
+    <string name="scorecard_cnt_open">Open</string>
+    <string name="scorecard_cnt_settled">Settled</string>
+    <string name="scorecard_cnt_abstained">Abstained</string>
+    <string name="scorecard_cnt_voided">Voided</string>
+    <string name="scorecard_coverage_line">Quantified coverage: %1$s (honest abstentions are never penalized as wrong)</string>
+    <string name="scorecard_no_settled_yet">No forecasts have reached settlement yet. Once due dates close in US regular trading hours, tap \"Settle Due\" above to compute Brier and Murphy decomposition metrics.</string>
+    <string name="scorecard_metric_brier">Brier (BS, lower better)</string>
+    <string name="scorecard_metric_bss_fixed">Skill vs 0.25 (BSS)</string>
+    <string name="scorecard_metric_bss_clim">Climatology BSS</string>
+    <string name="scorecard_metric_excess">Mean Excess vs SPY</string>
+    <string name="scorecard_clim_zero_unc">Undefined (all outcomes identical, UNC = 0)</string>
+    <string name="scorecard_murphy_title">Murphy (1973) Exact Decomposition (BS = REL − RES + UNC)</string>
+    <string name="scorecard_murphy_exact_ok">Exact identity verified</string>
+    <string name="scorecard_murphy_rel">REL (Calibration err ↓)</string>
+    <string name="scorecard_murphy_res">RES (Resolution ↑)</string>
+    <string name="scorecard_murphy_unc">UNC (Base uncertainty)</string>
+    <string name="scorecard_bins_title">Calibration Buckets (Visual Summary)</string>
+    <string name="scorecard_bins_row">%1$s · n=%2$d · Forecast %3$s vs Actual %4$s</string>
+    <string name="scorecard_bins_footnote">Visual bucket summary only; exact discrete groups are used in the Murphy identity.</string>
+    <string name="scorecard_exact_groups_title">Exact Discrete Groups (Used in Murphy Identity)</string>
+    <string name="scorecard_exact_groups_row">p=%1$s · n=%2$d · Hit %3$s · Excess %4$s</string>
+
+    <!-- Theses -->
+    <string name="filter_all">All (%1$d)</string>
+    <string name="thesis_st_active">Active</string>
+    <string name="thesis_st_invalidated">Invalidated</string>
+    <string name="thesis_st_superseded">Superseded</string>
+    <string name="thesis_st_other">Other</string>
+    <string name="thesis_act_maintain">Maintain</string>
+    <string name="thesis_act_update">Updated</string>
+    <string name="thesis_act_invalidate">Invalidated</string>
+    <string name="theses_empty_title">No theses in this filter</string>
+    <string name="theses_empty_detail">Run a Portfolio Baseline (v4) to register structured holding theses, bear pre-mortems, and invalidation conditions.</string>
+    <string name="thesis_label_core">Core Thesis</string>
+    <string name="thesis_label_bull">Bull Case (Upside Catalyst)</string>
+    <string name="thesis_label_premortem">Bear Pre-Mortem (Failure Path)</string>
+    <string name="thesis_label_invalidation">Hard Invalidation Anchor</string>
+    <string name="thesis_label_inv_reason">Invalidated reason: %1$s</string>
+    <string name="thesis_updated_at">Updated %1$s</string>
+    <string name="btn_invalidate_thesis">Invalidate Thesis</string>
+    <string name="dialog_invalidate_title">Invalidate Thesis (%1$s)</string>
+    <string name="dialog_invalidate_notice">Marking a thesis invalidated records that its premise broke. Existing open forecasts stay active and still settle at their original due dates.</string>
+    <string name="label_invalidate_reason">Invalidation reason (required)</string>
+    <string name="err_invalidate_reason_required">Please enter why this thesis was invalidated.</string>
+    <string name="thesis_invalidated_ok">Thesis marked invalidated (open forecasts preserved)</string>
+    <string name="dialog_recovery_toggle">Also register a recovery watch thesis</string>
+    <string name="label_recovery_summary">Recovery thesis summary</string>
+    <string name="label_recovery_premortem">Recovery bear pre-mortem</string>
+    <string name="label_recovery_invalidation">Recovery hard invalidation anchor</string>
+    <string name="err_recovery_fields_required">Fill all three recovery thesis fields, or turn off the toggle.</string>
+
+    <!-- Forecasts -->
+    <string name="fc_st_open">Open</string>
+    <string name="fc_st_settled">Settled</string>
+    <string name="fc_st_abstained">Abstained</string>
+    <string name="fc_st_voided">Voided</string>
+    <string name="fc_st_quantified">Quantified</string>
+    <string name="fc_st_other">Other</string>
+    <string name="forecasts_empty_title">No forecasts in this filter</string>
+    <string name="forecasts_empty_detail">Forecasts are immutably registered across 5D / 21D / 63D horizons when a v4 Portfolio Baseline completes.</string>
+    <string name="fc_window_line">Window: %1$s → %2$s</string>
+    <string name="fc_entry_closes">Entry raw close: Stock %1$s · SPY %2$s</string>
+    <string name="fc_prob_line">Outperform SPY prob: %1$s (%2$s)</string>
+    <string name="fc_basis_subjective">Subjective prior adjustment</string>
+    <string name="fc_basis_neutral">Unverified neutral prior (not empirical win rate)</string>
+    <string name="fc_basis_insufficient">Insufficient data to quantify</string>
+    <string name="fc_basis_other">Other basis</string>
+    <string name="fc_interval_line">Excess return interval [P10 / P50 / P90]: %1$s / %2$s / %3$s (%4$s)</string>
+    <string name="fc_anchor_rv20">RV20 parametric scale, unverified</string>
+    <string name="fc_anchor_other">Custom interval anchor</string>
+    <string name="fc_abstain_banner">Honest abstention (data gate): %1$s</string>
+    <string name="fc_pending_missing_close">Due-date regular close not yet available — kept open pending backfill (never auto-voided as halt).</string>
+    <string name="fc_pending_generic">Awaiting settlement market data within grace window.</string>
+    <string name="fc_void_delisted">Voided: delisted without terminal regular close</string>
+    <string name="fc_void_halted">Voided: confirmed continuous halt beyond 10-trading-day grace window</string>
+    <string name="fc_void_corp_action">Voided: unresolved upstream corporate action factor</string>
+    <string name="fc_void_other">Voided: objective settlement exception</string>
+    <string name="fc_eval_outcome_win">Beat SPY</string>
+    <string name="fc_eval_outcome_loss">Lagged SPY</string>
+    <string name="fc_eval_header">Settled: %1$s · Brier %2$s</string>
+    <string name="fc_eval_returns">Adj return (cutoff %4$s): Stock %1$s vs SPY %2$s · Excess %3$s</string>
+    <string name="fc_eval_closes_detail">Cutoff adj closes — Stock: %1$s → %2$s (raw %3$s → %4$s) · SPY: %5$s → %6$s</string>
+
+    <!-- Lessons -->
+    <string name="lessons_governance_banner">Anti-overfitting ladder: Episodic note (N_eff &lt; 20) → Candidate (in-sample N_eff ≥ 20 &amp; BSS &gt; 0) → Approved heuristic (post-window holdout N_eff ≥ 10, BSS &gt; 0 &amp; manual approval).</string>
+    <string name="lessons_empty_title">No calibration lessons yet</string>
+    <string name="lessons_empty_detail">Run Closing Evaluation after forecasts settle to record error attributions and candidate observations.</string>
+    <string name="lesson_st_episodic">Episodic Note (N_eff &lt; 20, non-generalizable)</string>
+    <string name="lesson_st_candidate">Candidate (Awaiting Holdout &amp; Approval)</string>
+    <string name="lesson_st_approved">Approved Heuristic (Not Statistical Proof)</string>
+    <string name="lesson_st_rejected">Rejected</string>
+    <string name="lesson_st_other">Other</string>
+    <string name="lesson_in_sample_meta">In-sample: N_eff %1$d (raw %2$d) · BSS %3$s · Window %4$s → %5$s</string>
+    <string name="lesson_holdout_meta">Holdout: N_eff %1$d · BSS %2$s · Window %3$s → %4$s</string>
+    <string name="lesson_approval_note">Admin note: %1$s</string>
+    <string name="btn_approve_lesson">Verify Holdout &amp; Approve</string>
+    <string name="dialog_approve_lesson_title">Promote Candidate Lesson (%1$dD)</string>
+    <string name="dialog_approve_lesson_notice">The backend will deterministically verify post-window non-overlapping holdout clusters (N_eff ≥ 10 and holdout BSS &gt; 0) before promotion.</string>
+    <string name="label_approve_note">Approval note (optional)</string>
+    <string name="lesson_approved_ok">Candidate lesson promoted after passing holdout gate</string>
+
+    <!-- Modular Hub & Architectural Extensibility -->
+    <string name="hub_intro_banner">Modular workbench: 5 fixed primary tabs keep daily focus clean, while diagnostic, governance, and future research modules plug into this registry without crowding navigation.</string>
+    <string name="hub_section_online">Active Modules</string>
+    <string name="hub_section_slots">Reserved Extension Slots (%1$d)</string>
+    <string name="hub_slots_expand">Show Slots</string>
+    <string name="hub_slots_collapse">Hide</string>
+    <string name="hub_badge_online">LIVE</string>
+    <string name="hub_badge_slot">RESERVED</string>
+    <string name="hub_mod_system_title">Gateway, Markets &amp; Outbox</string>
+    <string name="hub_mod_system_sub">OpenD US/HK/CN session states, quote/trade login, and push outbox health</string>
+    <string name="hub_mod_conn_title">Connection, Auth &amp; Language</string>
+    <string name="hub_mod_conn_sub">Tailscale endpoint, API token, and EN / 中文 bilingual switch</string>
+    <string name="hub_mod_ops_title">Executor Ops &amp; M4B Rollback</string>
+    <string name="hub_mod_ops_sub">Daily claim quota, breaker diagnostics, manual resume, and M4B→M4A rollback prep</string>
+    <string name="hub_slot_portfolio_title">Portfolio Deep Review (portfolio_review)</string>
+    <string name="hub_slot_portfolio_sub">Template ready; awaiting cross-market data-scope approval before activation.</string>
+    <string name="hub_slot_scan_title">Watchlist &amp; Market Scan (market_scan)</string>
+    <string name="hub_slot_scan_sub">Reserved for deterministic watchlist screening; never auto-triggers trades.</string>
+    <string name="hub_slot_strategy_title">Strategy Iteration Review (strategy_review)</string>
+    <string name="hub_slot_strategy_sub">Guarded slot: requires ≥10 verified cases before proposing any rule refinement.</string>
+    <string name="hub_slot_compute_title">Offline Backtest &amp; Local Compute (RTX 4090)</string>
+    <string name="hub_slot_compute_sub">Reserved slot for local LLM / historical backtest worker results via analysis API.</string>
+
+    <!-- Market Sessions & System Diagnostics -->
+    <string name="mkt_state_none">Closed / Holiday</string>
+    <string name="mkt_state_auction">Auction</string>
+    <string name="mkt_state_waiting_open">Awaiting Open</string>
+    <string name="mkt_state_morning">Morning Session</string>
+    <string name="mkt_state_rest">Midday Break</string>
+    <string name="mkt_state_open">Regular Trading</string>
+    <string name="mkt_state_closed">Market Closed</string>
+    <string name="mkt_state_premarket">Pre-Market</string>
+    <string name="mkt_state_premarket_end">Pre-Market Ended</string>
+    <string name="mkt_state_afterhours">After-Hours</string>
+    <string name="mkt_state_afterhours_end">After-Hours Ended</string>
+    <string name="mkt_state_night_open">Overnight Session</string>
+    <string name="mkt_state_night_end">Overnight Closed</string>
+    <string name="mkt_state_unknown">State #%1$d</string>
+    <string name="sys_card_gateway">Service &amp; OpenD Gateway</string>
+    <string name="sys_executor_configured">Analysis executor</string>
+    <string name="sys_opend_ver">OpenD version</string>
+    <string name="sys_backend_time">Backend clock</string>
+    <string name="sys_opend_time">Gateway clock</string>
+    <string name="sys_card_markets">Live Market Sessions</string>
+    <string name="sys_mkt_us">US Market</string>
+    <string name="sys_mkt_hk">HK Market</string>
+    <string name="sys_mkt_sh">A-Share (SH)</string>
+    <string name="sys_opend_unavailable">OpenD session details unavailable while gateway is disconnected.</string>
+    <string name="sys_card_outboxes">Notification Outbox Delivery</string>
+    <string name="sys_outbox_trigger">Trigger alerts</string>
+    <string name="sys_outbox_analysis">Research reports</string>
+    <string name="sys_outbox_counts">Pending %1$d · Sending %2$d · Blocked %3$d</string>
+
+    <!-- Ops & Rollback Prep -->
+    <string name="ops_card_breaker">Executor Quota &amp; Circuit Breaker</string>
+    <string name="ops_daily_day">Quota day</string>
+    <string name="ops_daily_usage">Claims used</string>
+    <string name="ops_failures">Circuit breaker clear</string>
+    <string name="ops_last_error">Last executor error: %1$s</string>
+    <string name="ops_card_rollback">Coordinated M4B → M4A Rollback Prep</string>
+    <string name="ops_rollback_desc">Emergency admin tool: terminates open v2 baseline/closing_eval jobs, clears active leases, and resets default baseline schema to v1 before switching binaries.</string>
+    <string name="btn_prepare_rollback">Prepare M4B Rollback</string>
+    <string name="dialog_rollback_title">Confirm M4B → M4A Rollback Prep?</string>
+    <string name="label_rollback_reason">Audit reason (recorded in server log)</string>
+    <string name="ops_rollback_done">Rollback prep complete: terminated %1$d open M4B jobs · baseline schema = v%2$d</string>
+
+    <!-- Holding 360° Sheet & Extended Position Metadata -->
+    <string name="funds_gross_exposure">Gross Exposure</string>
+    <string name="funds_basis_line">Funds basis: %1$s · Cash: %2$s</string>
+    <string name="basis_currency_usd">Broker USD total</string>
+    <string name="basis_cash_native_usd">Native USD cash</string>
+    <string name="inst_type_equity">Equity</string>
+    <string name="inst_type_trust">ETF / Fund</string>
+    <string name="position_tap_360">Tap for 360° plan, thesis &amp; forecast view</string>
+    <string name="holding_360_title">%1$s · 360° Decision Card</string>
+    <string name="holding_360_quote_asof">Quote as of %1$s</string>
+    <string name="holding_360_actions_plan">Add Price Plan</string>
+    <string name="holding_360_actions_report">Run Stock Report</string>
+    <string name="holding_360_report_queued">Daily report queued for %1$s</string>
+    <string name="holding_360_sec_plans">Trading Plans (%1$d)</string>
+    <string name="holding_360_no_plans">No deterministic price alerts set for this symbol yet.</string>
+    <string name="holding_360_sec_thesis">Active Holding Thesis</string>
+    <string name="holding_360_no_thesis">No active v4 thesis registered for this symbol yet.</string>
+    <string name="holding_360_sec_forecasts">Latest Multi-Horizon Forecasts</string>
+    <string name="holding_360_no_forecasts">No 5D/21D/63D forecasts registered for this symbol yet.</string>
+
+    <!-- Plans Sub-Tabs & Trigger Outbox -->
+    <string name="plans_sub_rules">Price Rules (%1$d)</string>
+    <string name="plans_sub_outbox">Trigger Outbox</string>
+    <string name="rule_filter_active">Active (%1$d)</string>
+    <string name="rule_filter_triggered">Triggered (%1$d)</string>
+    <string name="rule_mon_monitored">Live Monitored</string>
+    <string name="rule_mon_unmonitored">Unmonitored (Quota Full)</string>
+    <string name="rule_created_at">Created %1$s</string>
+    <string name="outbox_summary_line">Pending %1$d · Sending %2$d · Blocked %3$d</string>
+    <string name="outbox_privacy_note">Privacy-minimal view: trigger prices and personal notes are never exposed in outbox status.</string>
+    <string name="outbox_empty_title">No pending or blocked trigger deliveries</string>
+    <string name="outbox_empty_detail">Delivered notifications clear automatically; if a push channel blocks, it appears here for one-tap requeue.</string>
+    <string name="outbox_st_pending">Pending</string>
+    <string name="outbox_st_sending">Sending</string>
+    <string name="outbox_st_blocked">Blocked</string>
+    <string name="outbox_item_meta">Attempt %1$d · %2$s</string>
+    <string name="outbox_block_reason">Block reason: %1$s</string>
+    <string name="btn_requeue_event">Requeue Push</string>
+    <string name="outbox_requeued_ok">Trigger notification requeued</string>
+
+    <!-- Single-Stock Daily Report & Analysis Outbox -->
+    <string name="btn_run_daily_report">Stock Report</string>
+    <string name="report_daily_report_created">Single-stock daily report queued (%1$s)</string>
+    <string name="report_outbox_banner">Report push outbox: Pending %1$d · Sending %2$d · Blocked %3$d</string>
+    <string name="dialog_daily_report_title">Run Single-Stock Daily Report</string>
+    <string name="dialog_daily_report_pick">Quick pick from US holdings:</string>
+    <string name="label_us_symbol">US symbol (e.g. US.AAPL)</string>
+    <string name="err_us_symbol_invalid">Enter a valid US symbol starting with US. (e.g. US.AAPL)</string>
+    <string name="report_task_completed_meta">Prompt %1$s · Trade date %2$s</string>
+
+    <!-- U3/U4 Research Query Window & Holding 360° Section States -->
+    <string name="filter_all_plain">All</string>
+    <string name="forecasts_window_note">Server filter window: latest %1$d matching records (%2$d shown)</string>
+    <string name="btn_expand_forecast_window">Expand window to %1$d</string>
+    <string name="holding_360_research_loading">Loading research records…</string>
+    <string name="holding_360_research_failed">Failed to load research records from backend.</string>
+    <string name="holding_360_research_stale_time">Refresh failed — showing cached snapshot from %1$s</string>
+    <string name="holding_360_research_stale">Refresh failed — showing cached snapshot</string>
+    <string name="btn_retry_short">Retry</string>
+
+    <!-- M5 Watchlist Signals, 5-Dimension Rationale, Moomoo Sync & M5→M4B Rollback -->
+    <string name="tab_signals">Signals</string>
+    <string name="tab_why">Why</string>
+    <string name="hub_mod_watchlist_title">Watchlist &amp; Moomoo Sync</string>
+    <string name="hub_mod_watchlist_sub">Sync Moomoo groups, add/remove US &amp; SG symbols, and inspect coverage status</string>
+    <string name="hub_mod_reports_title">Research Reports (v1–v3)</string>
+    <string name="hub_mod_reports_sub">Run daily_baseline (v2/v3), stock reports, closing_eval, and read full archives</string>
+    <string name="hub_mod_audit_title">Forecast Audit &amp; Scorecard</string>
+    <string name="hub_mod_audit_sub">Settle due forecasts, inspect Brier/BSS cohorts, theses, and holdout lessons</string>
+    <string name="m5_guardrail_default">Uncalibrated LLM subjective research posture (vs SPY) — NOT win-rate or execution advice; trade manually after independent review.</string>
+    <string name="m5_btn_run_v3">Run M5 Baseline (v3)</string>
+    <string name="m5_v3_queued">M5 daily_baseline (v3) job queued</string>
+    <string name="m5_as_of_line">As of %1$s · Schema v%2$d · Benchmark %3$s</string>
+    <string name="m5_filter_all">All (%1$d)</string>
+    <string name="m5_filter_held">Held (%1$d)</string>
+    <string name="m5_filter_us">US (%1$d)</string>
+    <string name="m5_filter_sg">SG (%1$d)</string>
+    <string name="m5_filter_buy">Buy / Strong Buy (%1$d)</string>
+    <string name="m5_filter_sell">Sell / Strong Sell (%1$d)</string>
+    <string name="m5_filter_rebound">Confirmed Rebound (%1$d)</string>
+    <string name="m5_filter_risk">Red Flag / Unknown (%1$d)</string>
+    <string name="m5_badge_held_wt">Held %1$s%%</string>
+    <string name="m5_badge_held">Held</string>
+    <string name="m5_badge_sg_unsupported">SG Quote Unsupported</string>
+    <string name="m5_badge_lev_etf">Leveraged ETF (Capped)</string>
+    <string name="m5_badge_clamped">Clamped from %1$s (%2$s)</string>
+    <string name="m5_badge_post_shock">Post-Close New Shock (Wait RTH)</string>
+    <string name="m5_badge_flow_stale">Prior-Session / Stale Evidence</string>
+    <string name="m5_rating_strong_buy">STRONG BUY</string>
+    <string name="m5_rating_buy">BUY</string>
+    <string name="m5_rating_neutral">NEUTRAL</string>
+    <string name="m5_rating_sell">SELL</string>
+    <string name="m5_rating_strong_sell">STRONG SELL</string>
+    <string name="m5_rating_abstain">ABSTAIN</string>
+    <string name="m5_col_prob_line">vs %1$s (uncalibrated): 21D %2$s · 5D %3$s · 63D %4$s</string>
+    <string name="m5_col_price_line">Last %1$s (%2$s) · Pre-Mkt %3$s (%4$s)</string>
+    <string name="m5_col_flow_line">RTH Flow: %1$s [%2$s]</string>
+    <string name="m5_col_safety_line">Safety: %1$s · Panic/Rebound: %2$s</string>
+    <string name="m5_flow_src_3212">OpenD 3212/3211 Size-Tier</string>
+    <string name="m5_flow_src_ohlcv">Daily OHLCV Proxy</string>
+    <string name="m5_flow_src_none">No RTH Flow</string>
+    <string name="m5_tap_for_why">Tap to inspect 5-dimension rationale &amp; convert invalidation into price rule</string>
+    <string name="m5_empty_title">No watchlist signals match current filter</string>
+    <string name="m5_empty_detail">Switch filter chips, sync Moomoo watchlist in Hub, or run an M5 Baseline (v3) job.</string>
+    <string name="m5_why_focused_banner">Focused symbol: %1$s</string>
+    <string name="m5_why_clear_focus">Show All</string>
+    <string name="m5_why_dim_fundamental">1. Fundamental &amp; Valuation (Verified SBC Economic FCF)</string>
+    <string name="m5_why_dim_flow">2. Completed-RTH Capital Flow &amp; Volume Evidence</string>
+    <string name="m5_why_dim_safety">3. Accounting Safety Gate &amp; Subtype Guard</string>
+    <string name="m5_why_dim_counter">4. Bear / Counter Case</string>
+    <string name="m5_why_dim_invalidation">5. Explicit Invalidation Condition</string>
+    <string name="m5_why_flow_meta">RTH Date %1$s · RTH_COMPLETED · Sampled %2$s</string>
+    <string name="m5_why_no_signal">Awaiting M5 v3 baseline run or unsupported market quote (ABSTAIN).</string>
+    <string name="m5_btn_prefill_rule">Convert Invalidation to Price Rule</string>
+    <string name="m5_wl_sync_btn">Sync from Moomoo (3222/3213)</string>
+    <string name="m5_wl_sync_done">Synced %1$d symbols (+%2$d new, %3$d updated · %4$d active)</string>
+    <string name="m5_wl_sync_done_cov">%1$s · %2$s</string>
+    <string name="m5_wl_cov_fallback">real holdings from offline snapshot</string>
+    <string name="m5_wl_cov_select_acct">real holdings omitted (multiple real accounts — configure research account)</string>
+    <string name="m5_wl_cov_no_acct">real holdings omitted (no eligible US real account)</string>
+    <string name="m5_wl_cov_id_mismatch">real holdings omitted (broker account identity mismatch)</string>
+    <string name="m5_wl_cov_disconnected">real holdings omitted (OpenD disconnected)</string>
+    <string name="m5_wl_cov_unavailable">real holdings temporarily unavailable</string>
+    <string name="m5_wl_add_title">Add Symbol to Watchlist</string>
+    <string name="m5_wl_code_label">Symbol code (e.g. US.NVDA or SG.D05)</string>
+    <string name="m5_wl_name_label">Display name (optional)</string>
+    <string name="m5_wl_subtype_equity">Equity / ADR</string>
+    <string name="m5_wl_subtype_etf">Standard ETF</string>
+    <string name="m5_wl_subtype_lev">Leveraged / Inverse ETF</string>
+    <string name="m5_wl_btn_add">Add / Update Symbol</string>
+    <string name="m5_wl_added_ok">Saved %1$s (%2$s)</string>
+    <string name="m5_wl_removed_ok">Removed %1$s from active watchlist</string>
+    <string name="m5_wl_btn_remove">Remove</string>
+    <string name="m5_wl_err_code">Enter a valid US.xxx or SG.xxx symbol</string>
+    <string name="ops_card_rollback_m5">Coordinated M5 → M4B Rollback Prep</string>
+    <string name="ops_rollback_m5_desc">Emergency admin tool: terminates open v3 jobs, clears active leases, and resets default baseline schema to v2 while preserving watchlist_items and historical v3 snapshots.</string>
+    <string name="btn_prepare_rollback_m5">Prepare M5 Rollback</string>
+    <string name="dialog_rollback_m5_title">Confirm M5 → M4B Rollback Prep?</string>
+    <string name="ops_rollback_m5_done">M5 rollback prep complete: terminated %1$d open v3 jobs · baseline schema = v%2$d</string>
+    <string name="report_sec_v3_signals">M5 Watchlist Signals (%1$d)</string>
+</resources>

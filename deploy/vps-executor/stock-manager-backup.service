@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily SQLite backup for Stock Manager (quiesced single-writer snapshot)
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/opt/stock-manager/scripts/backup-db.sh

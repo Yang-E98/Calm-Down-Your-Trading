@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Manager</title>
+<style>
+  :root {
+    --bg: #0f1419; --card: #1a2129; --border: #2a3441;
+    --text: #e6edf3; --muted: #8b949e;
+    --green: #2ea973; --red: #e5534b; --accent: #4d9fec;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", sans-serif; padding: 24px; max-width: 1160px; margin: 0 auto; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .nav-pills button { background: var(--card); border-color: var(--border); color: var(--muted); font-weight: 500; }
+  .nav-pills button.active { background: rgba(77,159,236,.18); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .status-card { flex: 1; min-width: 145px; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+  .dot.ok { background: var(--green); }
+  .status-card .label { color: var(--muted); font-size: 12px; }
+  .status-card .value { font-weight: 600; font-size: 13px; }
+  section.card { width: 100%; margin-bottom: 20px; }
+  section h2 { font-size: 15px; margin-bottom: 12px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sec-head h2 { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .empty { color: var(--muted); padding: 16px 0; text-align: center; }
+  .pl-pos { color: var(--green); } .pl-neg { color: var(--red); }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+  .badge.below { background: rgba(229,83,75,.15); color: var(--red); }
+  .badge.above { background: rgba(46,169,115,.15); color: var(--green); }
+  .badge.done { background: rgba(139,148,158,.15); color: var(--muted); }
+  .badge.kind { background: rgba(77,159,236,.15); color: var(--accent); }
+  form.add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  input, select, button { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input.code { width: 130px; } input.price { width: 100px; } input.note { flex: 1; min-width: 200px; }
+  button { cursor: pointer; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:hover { filter: brightness(1.1); }
+  button.ghost { background: transparent; color: var(--accent); }
+  button.warn { background: transparent; border-color: var(--red); color: var(--red); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .token-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .token-box input { width: 250px; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .msg.err { color: var(--red); } .msg.ok { color: var(--green); }
+  /* 离线快照 / 降级状态警示条（黄色，Brief v5 新鲜度契约） */
+  .banner { display: none; background: rgba(210,153,34,.15); color: #d29922;
+    border: 1px solid rgba(210,153,34,.4); border-radius: 6px;
+    padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+  .muted { color: var(--muted); }
+  .hint { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .result-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .result-item:last-child { border-bottom: none; }
+  .result-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .stance { font-weight: 600; }
+  .stance.bullish { color: var(--green); }
+  .stance.bearish { color: var(--red); }
+  .stance.neutral { color: var(--muted); }
+  h3 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 14px 0 6px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .kpi-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .kpi-box .k-title { color: var(--muted); font-size: 12px; }
+  .kpi-box .k-val { font-size: 15px; font-weight: 600; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1 data-i18n="title">Stock Manager 控制台</h1>
+      <div class="sub"><span data-i18n="autorefresh">数据每 10 秒自动刷新</span> · <span id="last-refresh" class="muted">--</span></div>
+    </div>
+    <div class="token-box">
+      <button class="ghost" id="lang-btn" onclick="toggleLang()">EN</button>
+      <input id="token" type="password" data-i18n-ph="token_ph" placeholder="API Token">
+      <button onclick="saveToken()" data-i18n="save">保存</button>
+    </div>
+  </div>
+
+  <!-- 模块化视图切分：可查看全量工作台，也可切到单一领域面板（为后续扩展预留余量） -->
+  <div class="nav-pills">
+    <button id="nav-all" class="active" onclick="switchSection('all')" data-i18n="nav_all">全景总览</button>
+    <button id="nav-signals" onclick="switchSection('signals')" data-i18n="nav_signals">M5 预测表</button>
+    <button id="nav-why" onclick="switchSection('why')" data-i18n="nav_why">M5 理由表</button>
+    <button id="nav-positions" onclick="switchSection('positions')" data-i18n="nav_positions">真实/模拟持仓</button>
+    <button id="nav-plans" onclick="switchSection('plans')" data-i18n="nav_plans">交易计划与队列</button>
+    <button id="nav-reports" onclick="switchSection('reports')" data-i18n="nav_reports">AI 研报</button>
+    <button id="nav-audit" onclick="switchSection('audit')" data-i18n="nav_audit">M4B 校准评分卡</button>
+    <button id="nav-ops" onclick="switchSection('ops')" data-i18n="nav_ops">运维与扩展槽</button>
+  </div>
+
+  <div class="row" id="status-row">
+    <div class="card status-card"><div class="dot" id="dot-backend"></div><div><div class="label" data-i18n="st_backend">后端服务</div><div class="value" id="val-backend">--</div></div></div>
+    <div class="card status-card"><div class="dot" id="dot-opend"></div><div><div class="label" data-i18n="st_opend">OpenD 网关</div><div class="value" id="val-opend">--</div></div></div>
+    <div class="card status-card"><div class="dot" id="dot-qot"></div><div><div class="label" data-i18n="st_qot">行情登录</div><div class="value" id="val-qot">--</div></div></div>
+    <div class="card status-card"><div class="dot" id="dot-trd"></div><div><div class="label" data-i18n="st_trd">交易登录</div><div class="value" id="val-trd">--</div></div></div>
+    <div class="card status-card"><div class="dot ok" id="dot-mkt"></div><div><div class="label" data-i18n="st_markets">美 / 港 / 沪深</div><div class="value" id="val-markets">--</div></div></div>
+  </div>
+
+  <!-- 0A. M5 表一：自选股预测表（Signals） -->
+  <section class="card sm-sec" data-sec="signals">
+    <div class="sec-head">
+      <h2 data-i18n="m5_signals_title">M5 预测表（自选池研究姿态与主观跑赢概率）</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="wl-filter" onchange="renderWatchlistViews()">
+          <option value="all" data-i18n="wl_f_all">全部</option>
+          <option value="held" data-i18n="wl_f_held">持仓</option>
+          <option value="us" data-i18n="wl_f_us">美股</option>
+          <option value="sg" data-i18n="wl_f_sg">新加坡</option>
+          <option value="buy" data-i18n="wl_f_buy">强买·买</option>
+          <option value="sell" data-i18n="wl_f_sell">卖·强卖</option>
+          <option value="rebound" data-i18n="wl_f_rebound">确认回升</option>
+          <option value="flag" data-i18n="wl_f_flag">红旗·未知</option>
+        </select>
+        <button type="button" class="ghost" onclick="syncWatchlist()" data-i18n="btn_wl_sync">同步 Moomoo 自选</button>
+        <button type="button" onclick="createBaselineV3()" data-i18n="btn_run_v3">运行 M5 自选研判 (v3)</button>
+      </div>
+    </div>
+    <div class="banner" style="display:block" data-i18n="m5_guardrail">研究姿态参考，非自动交易指令；概率为相对 SPY 主观估计（未校准），跑赢下跌大盘不等于正收益。</div>
+    <form class="add" style="margin-top:0;margin-bottom:10px" onsubmit="addWatchlistItem(event)">
+      <input class="code" id="wl-code" data-i18n-ph="wl_code_ph" placeholder="代码 US.NVDA / SG.D05" required>
+      <input class="note" id="wl-name" data-i18n-ph="wl_name_ph" placeholder="名称（可选）">
+      <select id="wl-subtype">
+        <option value="equity" data-i18n="wl_sub_eq">正股 / ADR</option>
+        <option value="etf" data-i18n="wl_sub_etf">普通 ETF</option>
+        <option value="leveraged_etf" data-i18n="wl_sub_lev">杠杆/反向 ETF</option>
+      </select>
+      <button type="submit" data-i18n="wl_add_btn">加入自选</button>
+    </form>
+    <div class="msg" id="wl-msg"></div>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_price">现价 / 盘前</th>
+        <th data-i18n="col_posture">研究姿态</th><th data-i18n="col_prob_m5">21D (5D) 跑赢 SPY 主观概率（未校准）</th>
+        <th data-i18n="col_flow">完成盘资金流 / 量价代理</th><th data-i18n="col_panic">恐慌回升 / 安全门</th><th></th>
+      </tr></thead>
+      <tbody id="signals-body"></tbody>
+    </table>
+    <div class="empty" id="signals-empty" data-i18n="signals_empty">填写有效 Token 后加载自选池信号</div>
+  </section>
+
+  <!-- 0B. M5 表二：五维理由与反方对照表（Why / Rationale） -->
+  <section class="card sm-sec" data-sec="why">
+    <div class="sec-head">
+      <h2 data-i18n="m5_why_title">M5 理由表（五维证据、安全门与失效条件）</h2>
+    </div>
+    <div class="msg" id="why-msg"></div>
+    <div id="why-body"></div>
+    <div class="empty" id="why-empty" data-i18n="why_empty">暂无自选理由卡片</div>
+  </section>
+
+  <!-- 1A. 真实账户只读研究上下文（按需拉取，尊重 30s 冷却保护） -->
+  <section class="card sm-sec" data-sec="positions">
+    <div class="sec-head">
+      <h2 data-i18n="real_positions">真实账户只读持仓（美股研究范围）</h2>
+      <button class="ghost" type="button" onclick="loadRealResearch()" data-i18n="btn_refresh_real">刷新真实持仓</button>
+    </div>
+    <div class="kpi-grid" id="real-funds-grid" style="display:none"></div>
+    <div class="banner" id="real-banner"></div>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_name">名称</th><th data-i18n="col_qty">数量</th>
+        <th data-i18n="col_cost">成本</th><th data-i18n="col_price">现价</th><th data-i18n="col_mv">市值</th>
+        <th data-i18n="col_pl">盈亏</th><th data-i18n="col_plpct">盈亏%</th><th data-i18n="col_weights">净值/美股权重</th>
+      </tr></thead>
+      <tbody id="real-body"></tbody>
+    </table>
+    <div class="empty" id="real-empty" data-i18n="real_empty">点击右上角「刷新真实持仓」拉取只读快照</div>
+  </section>
+
+  <!-- 1B. 模拟盘持仓信封（Phase 1 契约） -->
+  <section class="card sm-sec" data-sec="positions">
+    <h2 data-i18n="positions">模拟盘持仓</h2>
+    <div class="sub" id="positions-meta" style="display:none"></div>
+    <div class="banner" id="positions-banner"></div>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_name">名称</th><th data-i18n="col_side">方向</th><th data-i18n="col_qty">数量</th>
+        <th data-i18n="col_cost">成本</th><th data-i18n="col_price">现价</th><th data-i18n="col_pl">盈亏</th><th data-i18n="col_plpct">盈亏%</th>
+      </tr></thead>
+      <tbody id="positions-body"></tbody>
+    </table>
+    <div class="empty" id="positions-empty" data-i18n="positions_empty">当前无持仓</div>
+  </section>
+
+  <!-- 2. 确定性交易计划 + 触发通知出站队列 -->
+  <section class="card sm-sec" data-sec="plans">
+    <h2 data-i18n="rules">交易计划（目标价 / 止损规则）</h2>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_cond">条件</th><th data-i18n="col_note">理由</th>
+        <th data-i18n="col_status">状态</th><th data-i18n="col_created">创建时间</th>
+      </tr></thead>
+      <tbody id="rules-body"></tbody>
+    </table>
+    <div class="empty" id="rules-empty" style="display:none" data-i18n="rules_empty">还没有交易计划</div>
+    <form class="add" onsubmit="addRule(event)">
+      <input class="code" id="r-code" data-i18n-ph="rule_code_ph" placeholder="代码 US.AAPL" required>
+      <select id="r-dir">
+        <option value="below" data-i18n="opt_below">跌破（止损）</option>
+        <option value="above" data-i18n="opt_above">升破（止盈）</option>
+      </select>
+      <input class="price" id="r-price" type="number" step="any" min="0.0001" data-i18n-ph="rule_price_ph" placeholder="触发价" required>
+      <input class="note" id="r-note" data-i18n-ph="rule_note_ph" placeholder="理由（必填，触发时推送给你）" required>
+      <button type="submit" data-i18n="add">添加</button>
+    </form>
+    <div class="msg" id="rule-msg"></div>
+
+    <h3 data-i18n="outbox_title">触发推送队列（最小隐私视图：不含价格与理由）</h3>
+    <div class="sub" id="trigger-outbox-meta">--</div>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_status">状态</th><th data-i18n="col_attempt">尝试</th>
+        <th data-i18n="col_error">阻塞/错误原因</th><th data-i18n="col_created">创建时间</th><th></th>
+      </tr></thead>
+      <tbody id="trigger-outbox-body"></tbody>
+    </table>
+    <div class="empty" id="trigger-outbox-empty" data-i18n="outbox_empty">当前无待发或阻塞的触发通知</div>
+  </section>
+
+  <!-- 3. AI 研究分析与 v1/v2 报告阅读 -->
+  <section class="card sm-sec" data-sec="reports">
+    <h2 data-i18n="ai_title">AI 研究分析</h2>
+    <div class="hint" data-i18n="ai_hint">支持「盘前组合基准研判（daily_baseline v4）」、「盘后校准复盘（closing_eval）」与「个股日报（daily_report）」。AI 只做研究与解读，绝不执行交易。</div>
+    <div class="add" style="margin-bottom:8px">
+      <button type="button" onclick="createBaseline()" data-i18n="task_baseline">生成组合研判 (daily_baseline)</button>
+      <button type="button" class="ghost" onclick="createBaselineV3()" data-i18n="btn_run_v3">运行 M5 自选研判 (v3)</button>
+      <button type="button" class="ghost" onclick="createClosingEval()" data-i18n="task_closing_eval">盘后校准复盘 (closing_eval)</button>
+      <span class="muted" id="executor-quota" style="align-self:center;font-size:13px"></span>
+      <button type="button" class="ghost" id="resume-btn" style="display:none" onclick="resumeExecutor()" data-i18n="btn_resume">解除熔断</button>
+    </div>
+    <form class="add" onsubmit="createTask(event)">
+      <input class="code" id="a-code" data-i18n-ph="rule_code_ph" placeholder="代码 US.AAPL" required>
+      <input class="price" id="a-deadline" type="number" min="2" max="1440" value="30" data-i18n-ph="task_deadline_ph" placeholder="期限(分钟)">
+      <button type="submit" data-i18n="task_daily">生成个股日报任务</button>
+    </form>
+    <div class="msg" id="task-msg"></div>
+    <div class="banner" id="executor-banner"></div>
+
+    <h3 data-i18n="tasks_title">任务</h3>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_kind">类型</th><th data-i18n="col_code">代码</th><th data-i18n="col_status">状态</th><th data-i18n="col_attempt">尝试</th>
+        <th data-i18n="col_created">创建时间</th><th data-i18n="col_deadline">期限</th><th data-i18n="col_error">错误</th><th></th>
+      </tr></thead>
+      <tbody id="tasks-body"></tbody>
+    </table>
+    <div class="empty" id="tasks-empty" data-i18n="tasks_empty">还没有分析任务</div>
+
+    <h3 data-i18n="report_title">报告详情</h3>
+    <div id="report-view" class="muted" data-i18n="report_empty">点击已完成任务的「查看」</div>
+  </section>
+
+  <!-- 4. M4B Murphy 严格校准评分卡、持仓论点、不可变预测与经验治理 -->
+  <section class="card sm-sec" data-sec="audit">
+    <div class="sec-head">
+      <h2 data-i18n="audit_title">M4B 预测审计与 Murphy 严格评分卡</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" onclick="settleDue()" data-i18n="btn_settle">执行到期结算</button>
+        <button type="button" class="ghost" onclick="loadAuditPanel()" data-i18n="btn_refresh_audit">刷新校准数据</button>
+      </div>
+    </div>
+    <div class="hint" data-i18n="audit_hint">精确有理数 Murphy (1973) 分解（BS = REL − RES + UNC）。N_eff &lt; 20 时仅供单案归因；经验晋升须满足冻结后独立留出簇 holdout N_eff ≥ 10 且 BSS &gt; 0。</div>
+    <div class="msg" id="audit-msg"></div>
+
+    <h3 data-i18n="audit_scorecards">5D / 21D / 63D 队列评分卡</h3>
+    <div class="kpi-grid" id="scorecards-grid"></div>
+
+    <h3 data-i18n="audit_theses">生效持仓研究论点</h3>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_thesis">核心论点</th><th data-i18n="col_premortem">空头事前验尸</th>
+        <th data-i18n="col_invalidation">硬失效锚点</th><th data-i18n="col_status">状态</th>
+      </tr></thead>
+      <tbody id="theses-body"></tbody>
+    </table>
+    <div class="empty" id="theses-empty" data-i18n="theses_empty">暂无研究论点</div>
+
+    <div class="sec-head" style="margin-top:14px">
+      <h3 style="margin:0" data-i18n="audit_forecasts">最近多期限概率预测与结算回执</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="fc-status-filter" onchange="loadAuditPanel()">
+          <option value="" data-i18n="fc_filter_all">全部状态</option>
+          <option value="open">open</option>
+          <option value="settled">settled</option>
+          <option value="abstained_insufficient_data">abstained</option>
+          <option value="voided">voided</option>
+        </select>
+        <input id="fc-code-filter" style="width:110px" data-i18n-ph="rule_code_ph" placeholder="代码 US.AAPL" onchange="loadAuditPanel()">
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_code">代码</th><th data-i18n="col_horizon">期限</th><th data-i18n="col_window">观察窗口</th>
+        <th data-i18n="col_prob">跑赢 SPY 概率 / 弃权原因</th><th data-i18n="col_eval">结算回执</th>
+      </tr></thead>
+      <tbody id="forecasts-body"></tbody>
+    </table>
+    <div class="empty" id="forecasts-empty" data-i18n="forecasts_empty">暂无预测记录</div>
+
+    <h3 data-i18n="audit_lessons">校准复盘经验与留出集门禁</h3>
+    <table>
+      <thead><tr>
+        <th data-i18n="col_horizon">期限</th><th data-i18n="col_status">治理层级</th><th data-i18n="col_note">经验摘要</th><th data-i18n="col_eval">样本窗 / 留出窗</th>
+      </tr></thead>
+      <tbody id="lessons-body"></tbody>
+    </table>
+    <div class="empty" id="lessons-empty" data-i18n="lessons_empty">暂无复盘经验</div>
+  </section>
+
+  <!-- 5. 运维控制与架构预留扩展槽 -->
+  <section class="card sm-sec" data-sec="ops">
+    <h2 data-i18n="ops_title">运维保护与架构预留扩展槽位</h2>
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="k-title" data-i18n="ops_rollback_m5_title">M5 → M4B 协同回滚预备</div>
+        <div class="hint" style="margin-top:6px" data-i18n="ops_rollback_m5_desc">终止未决 v3 任务、清空租约并将默认组合研判切回 v2（保留升级后全部规则、预测与报告）。</div>
+        <button type="button" class="warn" onclick="prepareRollbackM5()" data-i18n="btn_rollback_m5">回退至 M4B (v2)</button>
+      </div>
+      <div class="kpi-box">
+        <div class="k-title" data-i18n="ops_rollback_title">M4B → M4A 协同回滚预备</div>
+        <div class="hint" style="margin-top:6px" data-i18n="ops_rollback_desc">终止未决 v2 任务、清空租约并将默认组合研判切回 v1（保留全部已落库历史论点与预测）。</div>
+        <button type="button" class="warn" onclick="prepareRollbackM4B()" data-i18n="btn_rollback_m4b">执行回滚预备</button>
+      </div>
+      <div class="kpi-box">
+        <div class="k-title" data-i18n="slot_portfolio">预留槽位 · portfolio_review</div>
+        <div class="hint" style="margin-top:6px" data-i18n="slot_portfolio_desc">跨市场全组合深度复盘（待新数据范围审批后启用）。</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-title" data-i18n="slot_scan_strategy">预留槽位 · market_scan / strategy_review</div>
+        <div class="hint" style="margin-top:6px" data-i18n="slot_scan_strategy_desc">观察池扫描与策略复盘（须积累 ≥10 个可验证样本防过拟合）。</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-title" data-i18n="slot_compute">预留槽位 · RTX 4090 本地算力节点</div>
+        <div class="hint" style="margin-top:6px" data-i18n="slot_compute_desc">离线回测与本地模型实验结果接入槽位（通过受限执行器契约投递）。</div>
+      </div>
+    </div>
+    <div class="msg" id="ops-msg"></div>
+  </section>
+
+<script>
+const I18N = {
+  zh: {
+    title: 'Stock Manager 控制台',
+    autorefresh: '数据每 10 秒自动刷新',
+    last_refresh: '上次刷新',
+    save: '保存',
+    token_ph: 'API Token（config.yaml 的 http.auth_token）',
+    nav_all: '全景总览', nav_signals: 'M5 预测表', nav_why: 'M5 理由表',
+    nav_positions: '真实/模拟持仓', nav_plans: '交易计划与队列',
+    nav_reports: 'AI 研报', nav_audit: 'M4B 校准评分卡', nav_ops: '运维与扩展槽',
+    m5_signals_title: 'M5 预测表（自选池研究姿态与主观跑赢概率）',
+    m5_why_title: 'M5 理由表（五维证据、安全门与失效条件）',
+    m5_guardrail: '研究姿态参考，非自动交易指令；概率为相对 SPY 主观估计（未校准），跑赢下跌大盘不等于正收益。',
+    wl_f_all: '全部', wl_f_held: '持仓', wl_f_us: '美股', wl_f_sg: '新加坡',
+    wl_f_buy: '强买·买', wl_f_sell: '卖·强卖', wl_f_rebound: '确认回升', wl_f_flag: '红旗·未知',
+    btn_wl_sync: '同步 Moomoo 自选', btn_run_v3: '运行 M5 自选研判 (v3)',
+    wl_code_ph: '代码 US.NVDA / SG.D05', wl_name_ph: '名称（可选）',
+    wl_sub_eq: '正股 / ADR', wl_sub_etf: '普通 ETF', wl_sub_lev: '杠杆/反向 ETF',
+    wl_add_btn: '加入自选', wl_remove_btn: '移除', wl_why_btn: '理由', wl_to_rule: '转存价格提醒规则',
+    col_posture: '研究姿态', col_prob_m5: '21D (5D) 跑赢 SPY 主观概率（未校准）',
+    col_flow: '完成盘资金流 / 量价代理', col_panic: '恐慌回升 / 安全门',
+    signals_empty: '填写有效 Token 后加载自选池信号', why_empty: '暂无自选理由卡片',
+    rt_STRONG_BUY: '强买', rt_BUY: '买', rt_NEUTRAL: '中性', rt_SELL: '卖', rt_STRONG_SELL: '强卖', rt_ABSTAIN: '观望',
+    why_dim_1: '1. 基本面与估值：', why_dim_2: '2. 资金流证据', why_dim_3_safety: '3. 安全门', why_dim_3_panic: '与恐慌回升',
+    why_dim_4: '4. 反方风险论据：', why_dim_5: '5. 失效条件：',
+    wl_stale_badge: '旧快照/待刷新', wl_refresh_stale_prefix: '刷新失败（当前可能展示旧快照）：',
+    v3_signals: 'M5 自选池信号摘要',
+    ops_rollback_m5_title: 'M5 → M4B 协同回滚预备',
+    ops_rollback_m5_desc: '终止未决 v3 任务、清空租约并将默认组合研判切回 v2（保留升级后全部规则、预测与报告）。',
+    btn_rollback_m5: '回退至 M4B (v2)',
+    rollback_m5_confirm: '确认执行 M5 → M4B 协同回退？未决 v3 任务将被终止并将默认基准切回 v2。',
+    st_backend: '后端服务', st_opend: 'OpenD 网关', st_qot: '行情登录', st_trd: '交易登录', st_markets: '美 / 港 / 沪深',
+    ok: '正常', bad: '异常', unreachable: '连不上',
+    connected: '已连接', disconnected: '未连接',
+    logged_in: '已登录', logged_out: '未登录',
+    real_positions: '真实账户只读持仓（美股研究范围）',
+    btn_refresh_real: '刷新真实持仓',
+    real_empty: '填写有效 API Token 后点击「刷新真实持仓」拉取只读快照',
+    real_nav: '总资产 (NAV)', real_mv: '持仓市值', real_cash: '原生 USD 现金', real_exp: '总敞口倍数',
+    col_mv: '市值', col_weights: '净值 / 美股权重',
+    positions: '模拟盘持仓',
+    col_code: '代码', col_name: '名称', col_side: '方向', col_qty: '数量', col_cost: '成本', col_price: '现价',
+    col_pl: '盈亏', col_plpct: '盈亏%', col_cond: '条件', col_note: '理由', col_status: '状态', col_created: '创建时间',
+    positions_empty: '当前无持仓（已确认空仓，不是数据缺失）',
+    snapshot_warn: '离线快照 · 数据截至',
+    side_long: '多', side_short: '空',
+    degraded_selection: '存在多个合格模拟账户，请在后端 config 的 trd.account_id 指定',
+    degraded_identity: '暂无账户身份：OpenD 离线且从未观察到账户目录',
+    degraded_nodata: '暂无实时数据，也没有可用的离线快照',
+    candidates_label: '候选账户',
+    refresh_failed: '持仓刷新失败（下方为旧数据，非最新）',
+    last_success: '上次成功',
+    account_label: '模拟账户',
+    rules: '交易计划（目标价 / 止损规则）',
+    rules_empty: '还没有交易计划',
+    opt_below: '跌破（止损）', opt_above: '升破（止盈）',
+    below: '跌破', above: '升破',
+    monitoring: '监控中', triggered: '已触发', unmonitored: '未监控（额度）',
+    rule_code_ph: '代码 US.AAPL', rule_price_ph: '触发价', rule_note_ph: '理由（必填，触发时推送给你）',
+    add: '添加', added: '已添加', add_failed: '添加失败：',
+    outbox_title: '触发推送队列（最小隐私视图：不含价格与理由）',
+    outbox_empty: '当前无待发或阻塞的触发通知',
+    btn_requeue: '重新投递',
+    token_invalid: 'Token 无效或未填写',
+    ai_title: 'AI 研究分析',
+    ai_hint: '支持「盘前组合基准研判（daily_baseline v4）」、「盘后校准复盘（closing_eval）」与「个股日报（daily_report）」。AI 只做研究与解读，绝不执行交易。',
+    task_baseline: '生成组合研判 (daily_baseline)',
+    task_closing_eval: '盘后校准复盘 (closing_eval)',
+    task_daily: '生成个股日报任务', task_deadline_ph: '期限(分钟)',
+    task_created: '任务已创建：', task_failed: '创建失败：',
+    btn_resume: '解除熔断', resumed_ok: '执行器熔断已解除', resume_failed: '解除失败：',
+    quota_label: '今日领取预算', executor_paused: '执行器已熔断暂停：',
+    col_kind: '类型', kind_daily_baseline: '组合基准', kind_daily_report: '个股日报', kind_closing_eval: '盘后校准',
+    tasks_title: '任务', tasks_empty: '还没有分析任务',
+    col_attempt: '尝试', col_deadline: '期限', col_error: '错误', view: '查看',
+    report_title: '报告详情', report_empty: '点击已完成任务的「查看」',
+    executor_disabled: '执行器接口未启用：请在 config 设置独立的 analysis.executor_token（不能与管理 token 相同）',
+    st_queued: '排队', st_leased: '执行中', st_completed: '已完成', st_failed: '失败', st_expired: '过期',
+    sources: '来源', unknowns: '未知项', invalidation: '失效条件', insufficient: '资料不足（诚实降级）',
+    v2_holdings: '当次登记持仓论点与概率', v2_eval: '盘后校准审计摘要',
+    report_failed: '读取报告失败：',
+    stance_bullish: '看多', stance_bearish: '看空', stance_neutral: '中性',
+    audit_title: 'M4B 预测审计与 Murphy 严格评分卡',
+    audit_hint: '精确有理数 Murphy (1973) 分解（BS = REL − RES + UNC）。N_eff < 20 时仅供单案归因；经验晋升须满足冻结后独立留出簇 holdout N_eff ≥ 10 且 BSS > 0。',
+    btn_settle: '执行到期结算', btn_refresh_audit: '刷新校准数据',
+    audit_scorecards: '5D / 21D / 63D 队列评分卡',
+    audit_theses: '生效持仓研究论点', theses_empty: '暂无研究论点',
+    audit_forecasts: '最近多期限概率预测与结算回执', forecasts_empty: '暂无预测记录', fc_filter_all: '全部状态 (窗口 200)',
+    audit_lessons: '校准复盘经验与留出集门禁', lessons_empty: '暂无复盘经验',
+    col_thesis: '核心论点', col_premortem: '空头事前验尸', col_invalidation: '硬失效锚点',
+    col_horizon: '期限', col_window: '观察窗口', col_prob: '跑赢 SPY 概率 / 弃权原因', col_eval: '结算 / 样本统计',
+    ops_title: '运维保护与架构预留扩展槽位',
+    ops_rollback_title: 'M4B → M4A 协同回滚预备',
+    ops_rollback_desc: '终止未决 v2 任务、清空租约并将默认组合研判切回 v1（保留全部已落库历史论点与预测）。',
+    btn_rollback_m4b: '执行回滚预备',
+    rollback_confirm: '确认执行 M4B → M4A 回滚预备？未决 v2 任务将被标记失败并将默认基准切回 v1。',
+    slot_portfolio: '预留槽位 · portfolio_review',
+    slot_portfolio_desc: '跨市场全组合深度复盘（待新数据范围审批后启用）。',
+    slot_scan_strategy: '预留槽位 · market_scan / strategy_review',
+    slot_scan_strategy_desc: '观察池扫描与策略复盘（须积累 ≥10 个可验证样本防过拟合）。',
+    slot_compute: '预留槽位 · RTX 4090 本地算力节点',
+    slot_compute_desc: '离线回测与本地模型实验结果接入槽位（通过受限执行器契约投递）。',
+    wl_sync_ok: '同步完成 · 新增 {added} / 更新 {updated}（当前生效 {total} 只）',
+    wl_cov_fallback: '实盘持仓使用离线快照',
+    wl_cov_select_acct: '实盘持仓未合并：存在多个实盘账户，需指定研究账户',
+    wl_cov_no_acct: '实盘持仓未合并：未找到合格实盘美股账户',
+    wl_cov_id_mismatch: '实盘持仓未合并：券商返回账户身份不符',
+    wl_cov_disconnected: '实盘持仓未合并：OpenD 未连接',
+    wl_cov_unavailable: '实盘持仓暂不可用',
+  },
+  en: {
+    title: 'Stock Manager Console',
+    autorefresh: 'Auto-refresh every 10s',
+    last_refresh: 'Last refresh',
+    save: 'Save',
+    token_ph: 'API Token (http.auth_token in config.yaml)',
+    nav_all: 'Overview', nav_signals: 'M5 Signals', nav_why: 'M5 Rationale',
+    nav_positions: 'Real / Paper Positions', nav_plans: 'Plans & Outbox',
+    nav_reports: 'AI Reports', nav_audit: 'M4B Audit & Scorecard', nav_ops: 'Ops & Slots',
+    m5_signals_title: 'M5 Signals (Watchlist Posture & Uncalibrated Probabilities)',
+    m5_why_title: 'M5 Rationale (5-Dimension Evidence, Safety Gate & Invalidation)',
+    m5_guardrail: 'Research posture reference only — not an automated order. Probabilities vs SPY are subjective & uncalibrated; outperforming a falling SPY does not guarantee positive returns.',
+    wl_f_all: 'All', wl_f_held: 'Held', wl_f_us: 'US', wl_f_sg: 'SG',
+    wl_f_buy: 'Strong Buy · Buy', wl_f_sell: 'Sell · Strong Sell', wl_f_rebound: 'Confirmed Rebound', wl_f_flag: 'Flag · Unknown',
+    btn_wl_sync: 'Sync Moomoo Watchlist', btn_run_v3: 'Run M5 Watchlist Baseline (v3)',
+    wl_code_ph: 'Code US.NVDA / SG.D05', wl_name_ph: 'Name (optional)',
+    wl_sub_eq: 'Equity / ADR', wl_sub_etf: 'Standard ETF', wl_sub_lev: 'Leveraged / Inverse ETF',
+    wl_add_btn: 'Add Symbol', wl_remove_btn: 'Remove', wl_why_btn: 'Why', wl_to_rule: 'Prefill Price Alert Rule',
+    col_posture: 'Posture', col_prob_m5: '21D (5D) vs SPY Prob (Uncalibrated)',
+    col_flow: 'Completed RTH Flow / Proxy', col_panic: 'Panic Rebound / Safety Gate',
+    signals_empty: 'Save a valid API Token to load watchlist signals', why_empty: 'No rationale cards yet',
+    rt_STRONG_BUY: 'Strong Buy', rt_BUY: 'Buy', rt_NEUTRAL: 'Neutral', rt_SELL: 'Sell', rt_STRONG_SELL: 'Strong Sell', rt_ABSTAIN: 'Abstain',
+    why_dim_1: '1. Fundamental:', why_dim_2: '2. Flow Evidence', why_dim_3_safety: '3. Safety', why_dim_3_panic: '& Panic',
+    why_dim_4: '4. Counter-Case:', why_dim_5: '5. Invalidation:',
+    wl_stale_badge: 'Stale', wl_refresh_stale_prefix: 'Refresh failed (showing prior snapshot if any): ',
+    v3_signals: 'M5 Watchlist Signals Summary',
+    ops_rollback_m5_title: 'M5 → M4B Rollback Prep',
+    ops_rollback_m5_desc: 'Terminates open v3 jobs, clears active leases, and resets default baseline schema to v2 (preserves post-upgrade rules, forecasts & reports).',
+    btn_rollback_m5: 'Rollback to M4B (v2)',
+    rollback_m5_confirm: 'Confirm M5 → M4B rollback prep? Open v3 jobs will be terminated and default baseline schema reset to v2.',
+    st_backend: 'Backend', st_opend: 'OpenD Gateway', st_qot: 'Quote Login', st_trd: 'Trade Login', st_markets: 'US / HK / SH',
+    ok: 'OK', bad: 'Error', unreachable: 'Unreachable',
+    connected: 'Connected', disconnected: 'Disconnected',
+    logged_in: 'Logged in', logged_out: 'Not logged in',
+    real_positions: 'Real Account Read-Only Holdings (US Research Scope)',
+    btn_refresh_real: 'Refresh Real Holdings',
+    real_empty: 'Save a valid API Token and click "Refresh Real Holdings"',
+    real_nav: 'Total Assets (NAV)', real_mv: 'Market Val', real_cash: 'Native USD Cash', real_exp: 'Gross Exposure',
+    col_mv: 'Market Val', col_weights: 'NAV / US Weight',
+    positions: 'Paper Positions',
+    col_code: 'Code', col_name: 'Name', col_side: 'Side', col_qty: 'Qty', col_cost: 'Cost', col_price: 'Price',
+    col_pl: 'P/L', col_plpct: 'P/L %', col_cond: 'Condition', col_note: 'Reason', col_status: 'Status', col_created: 'Created',
+    positions_empty: 'No open positions (verified flat — not missing data)',
+    snapshot_warn: 'Offline snapshot · data as of',
+    side_long: 'LONG', side_short: 'SHORT',
+    degraded_selection: 'Multiple eligible paper accounts. Set trd.account_id in the backend config.',
+    degraded_identity: 'No account identity yet: OpenD offline and no catalog ever observed.',
+    degraded_nodata: 'No live data and no offline snapshot available.',
+    candidates_label: 'Candidates',
+    refresh_failed: 'Positions refresh failed (table below is stale, not current)',
+    last_success: 'last success',
+    account_label: 'Paper account',
+    rules: 'Trading Plans (target / stop-loss rules)',
+    rules_empty: 'No trading plans yet',
+    opt_below: 'Falls below (stop-loss)', opt_above: 'Rises above (take-profit)',
+    below: 'Below', above: 'Above',
+    monitoring: 'Monitoring', triggered: 'Triggered', unmonitored: 'Unmonitored (quota)',
+    rule_code_ph: 'Code e.g. US.AAPL', rule_price_ph: 'Trigger price', rule_note_ph: 'Reason (required, pushed to you when triggered)',
+    add: 'Add', added: 'Added', add_failed: 'Failed: ',
+    outbox_title: 'Trigger Push Outbox (Privacy-minimal: no price or note)',
+    outbox_empty: 'No pending or blocked trigger notifications',
+    btn_requeue: 'Requeue',
+    token_invalid: 'Invalid or missing token',
+    ai_title: 'AI Research & Reports',
+    ai_hint: 'Supports portfolio baseline (daily_baseline v4), closing calibration (closing_eval), and single-stock daily_report. AI researches only — never executes trades.',
+    task_baseline: 'Run Portfolio Baseline (daily_baseline)',
+    task_closing_eval: 'Run Closing Eval (closing_eval)',
+    task_daily: 'Create daily-report task', task_deadline_ph: 'Deadline (min)',
+    task_created: 'Task created: ', task_failed: 'Failed: ',
+    btn_resume: 'Resume Executor', resumed_ok: 'Executor circuit breaker cleared', resume_failed: 'Resume failed: ',
+    quota_label: 'Daily claims', executor_paused: 'Executor paused: ',
+    col_kind: 'Kind', kind_daily_baseline: 'Baseline', kind_daily_report: 'Daily Report', kind_closing_eval: 'Closing Eval',
+    tasks_title: 'Tasks', tasks_empty: 'No analysis tasks yet',
+    col_attempt: 'Attempt', col_deadline: 'Deadline', col_error: 'Error', view: 'View',
+    report_title: 'Report', report_empty: 'Click "View" on a completed task',
+    executor_disabled: 'Executor interface disabled: set a distinct analysis.executor_token in config (must differ from the admin token)',
+    st_queued: 'Queued', st_leased: 'Running', st_completed: 'Completed', st_failed: 'Failed', st_expired: 'Expired',
+    sources: 'Sources', unknowns: 'Unknowns', invalidation: 'Invalidation', insufficient: 'Insufficient data (honest degradation)',
+    v2_holdings: 'Registered Theses & Forecasts', v2_eval: 'Calibration Audit Summary',
+    report_failed: 'Failed to load report: ',
+    stance_bullish: 'Bullish', stance_bearish: 'Bearish', stance_neutral: 'Neutral',
+    audit_title: 'M4B Forecast Audit & Murphy Proper Scorecard',
+    audit_hint: 'Exact rational Murphy (1973) decomposition (BS = REL − RES + UNC). N_eff < 20 is episodic only; lesson promotion requires post-window holdout N_eff ≥ 10 and BSS > 0.',
+    btn_settle: 'Settle Due', btn_refresh_audit: 'Refresh Audit',
+    audit_scorecards: '5D / 21D / 63D Cohort Scorecards',
+    audit_theses: 'Active Holding Theses', theses_empty: 'No theses registered yet',
+    audit_forecasts: 'Recent Multi-Horizon Forecasts & Settlements', forecasts_empty: 'No forecasts registered yet', fc_filter_all: 'All Statuses (limit 200)',
+    audit_lessons: 'Calibration Lessons & Holdout Gate', lessons_empty: 'No calibration lessons yet',
+    col_thesis: 'Core Thesis', col_premortem: 'Bear Pre-Mortem', col_invalidation: 'Hard Invalidation',
+    col_horizon: 'Horizon', col_window: 'Window', col_prob: 'Outperform SPY Prob / Abstain', col_eval: 'Settlement / Sample',
+    ops_title: 'Operations & Reserved Extension Slots',
+    ops_rollback_title: 'M4B → M4A Rollback Prep',
+    ops_rollback_desc: 'Terminates open v2 jobs, clears active leases, and resets default baseline schema to v1 (preserves historical theses/forecasts).',
+    btn_rollback_m4b: 'Prepare Rollback',
+    rollback_confirm: 'Confirm M4B → M4A rollback prep? Open v2 jobs will be terminated and default baseline schema reset to v1.',
+    slot_portfolio: 'Reserved Slot · portfolio_review',
+    slot_portfolio_desc: 'Cross-market deep portfolio review (awaiting data-scope approval).',
+    slot_scan_strategy: 'Reserved Slot · market_scan / strategy_review',
+    slot_scan_strategy_desc: 'Watchlist scan & strategy iteration (guarded by ≥10 verified cases).',
+    slot_compute: 'Reserved Slot · RTX 4090 Local Compute',
+    slot_compute_desc: 'Offline backtest & local LLM experiment worker slot via fenced executor API.',
+    wl_sync_ok: 'Synced · +{added} new / {updated} updated ({total} active)',
+    wl_cov_fallback: 'real holdings from offline snapshot',
+    wl_cov_select_acct: 'real holdings omitted: multiple real accounts, configure research account',
+    wl_cov_no_acct: 'real holdings omitted: no eligible US real account',
+    wl_cov_id_mismatch: 'real holdings omitted: broker account identity mismatch',
+    wl_cov_disconnected: 'real holdings omitted: OpenD disconnected',
+    wl_cov_unavailable: 'real holdings unavailable',
+  },
+};
+
+let lang = localStorage.getItem('sm_lang') || 'zh';
+let activeSection = 'all';
+let lastPositionsOkAt = null; // 最近一次持仓刷新成功时刻（失败标注用）
+let webAuthGen = 1; // U2：鉴权世代号——token 变更/清空或任意 401 时递增，丢弃所有在途旧请求
+let auditQueryGen = 0; // U3-Web：独立校准面板查询世代号，防止旧慢筛选响应覆盖新筛选结果
+let realQueryGen = 0;
+let refreshQueryGen = 0;
+let reportQueryGen = 0;
+let watchlistQueryGen = 0;
+let cachedWatchlistItems = [];
+let renderedWatchlistItems = [];
+let watchlistDelegationBound = false;
+const t = key => (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+const dateLocale = () => lang === 'zh' ? 'zh-CN' : 'en-US';
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.getElementById('lang-btn').textContent = lang === 'zh' ? 'EN' : '中文';
+}
+
+function switchSection(sec) {
+  activeSection = sec;
+  document.querySelectorAll('.nav-pills button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('nav-' + sec);
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.sm-sec').forEach(el => {
+    el.style.display = (sec === 'all' || el.dataset.sec === sec) ? '' : 'none';
+  });
+}
+
+function toggleLang() {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('sm_lang', lang);
+  applyI18n();
+  refresh();
+  loadRealResearch();
+  loadAuditPanel();
+}
+
+const $ = id => document.getElementById(id);
+const getToken = () => localStorage.getItem('sm_token') || '';
+$('token').value = getToken();
+
+// U2：统一清理所有受保护的私密 DOM 区域（真实持仓、模拟持仓、规则、触发队列、任务、报告详情、评分卡/论点/预测/经验）
+function clearPrivateDom() {
+  lastPositionsOkAt = null;
+  cachedWatchlistItems = [];
+  renderedWatchlistItems = [];
+  ['qot', 'trd', 'mkt'].forEach(id => setDot(id, false, '--'));
+  const htmlIds = [
+    'signals-body', 'why-body',
+    'real-funds-grid', 'real-body', 'positions-body', 'rules-body',
+    'trigger-outbox-body', 'tasks-body', 'scorecards-grid',
+    'theses-body', 'forecasts-body', 'lessons-body',
+  ];
+  htmlIds.forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
+  // S2 / UI2：清空规则表单中可能由研究理由预填的私密草稿字段
+  ['r-code', 'r-price', 'r-note'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+  if ($('r-dir')) $('r-dir').value = 'below';
+  const realGrid = $('real-funds-grid');
+  if (realGrid && realGrid.style) realGrid.style.display = 'none';
+  const posMeta = $('positions-meta');
+  if (posMeta) { posMeta.textContent = ''; if (posMeta.style) posMeta.style.display = 'none'; }
+  ['trigger-outbox-meta', 'executor-quota'].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = '';
+  });
+  const resumeBtn = $('resume-btn');
+  if (resumeBtn && resumeBtn.style) resumeBtn.style.display = 'none';
+  // U2：清空所有可能包含候选账户 ID 等降级私密信息的横幅与提示文本
+  ['real-banner', 'positions-banner', 'executor-banner'].forEach(id => {
+    const el = $(id);
+    if (el) {
+      el.textContent = '';
+      if (el.style) el.style.display = 'none';
+    }
+  });
+  ['wl-msg', 'why-msg', 'rule-msg', 'task-msg', 'audit-msg', 'ops-msg'].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = '';
+  });
+  const rep = $('report-view');
+  if (rep) {
+    rep.className = 'muted';
+    rep.innerHTML = '';
+    rep.textContent = t('report_empty');
+  }
+  [
+    'signals-empty', 'why-empty',
+    'real-empty', 'positions-empty', 'rules-empty', 'trigger-outbox-empty',
+    'tasks-empty', 'theses-empty', 'forecasts-empty', 'lessons-empty',
+  ].forEach(id => {
+    const el = $(id);
+    if (el && el.style) el.style.display = '';
+  });
+}
+
+function invalidateWebAuth() {
+  webAuthGen += 1;
+  auditQueryGen += 1;
+  realQueryGen += 1;
+  refreshQueryGen += 1;
+  reportQueryGen += 1;
+  watchlistQueryGen += 1;
+  clearPrivateDom();
+}
+
+function saveToken() {
+  let raw = $('token').value.trim();
+  raw = raw.replace(/^auth_token:\s*/i, '').replace(/^Bearer\s+/i, '').replace(/^['"]+|['"]+$/g, '').trim();
+  $('token').value = raw;
+  localStorage.setItem('sm_token', raw);
+  invalidateWebAuth();
+  ['real-banner', 'positions-banner'].forEach(id => {
+    const el = $(id);
+    if (el && el.style) el.style.display = 'none';
+  });
+  ['rule-msg', 'task-msg', 'audit-msg', 'ops-msg'].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = '';
+  });
+  refresh();
+  loadRealResearch();
+  loadAuditPanel();
+}
+
+async function api(path, opts = {}) {
+  const reqGen = webAuthGen;
+  opts.headers = Object.assign({}, opts.headers);
+  const tk = getToken();
+  if (tk) opts.headers['Authorization'] = 'Bearer ' + tk;
+  const resp = await fetch(path, opts);
+  if (!resp.ok) {
+    let invalidatedAuthGen = null;
+    if (resp.status === 401 && reqGen === webAuthGen) {
+      invalidateWebAuth();
+      invalidatedAuthGen = webAuthGen;
+    }
+    const body = await resp.json().catch(() => ({}));
+    const err = new Error(resp.status === 401 ? t('token_invalid') : (body.error || ('HTTP ' + resp.status)));
+    err.status = resp.status;
+    err.invalidatedAuthGen = invalidatedAuthGen;
+    err.body = body; // 降级响应体（error_code/candidates）供持仓区渲染
+    throw err;
+  }
+  return resp.json();
+}
+
+function setDot(id, ok, text) {
+  $('dot-' + id).className = 'dot' + (ok ? ' ok' : '');
+  $('val-' + id).textContent = text;
+}
+
+function mktLabel(code) {
+  const zhMap = { 0:'休市', 1:'竞价', 2:'待开', 3:'早盘', 4:'午休', 5:'盘中', 6:'收盘', 8:'盘前', 9:'盘前毕', 10:'盘后', 11:'盘后毕', 13:'夜盘', 14:'夜收' };
+  const enMap = { 0:'Closed', 1:'Auct', 2:'Wait', 3:'AM', 4:'Rest', 5:'Open', 6:'Closed', 8:'Pre', 9:'PreEnd', 10:'Post', 11:'PostEnd', 13:'Night', 14:'NightEnd' };
+  const map = lang === 'zh' ? zhMap : enMap;
+  return map[code] || ('#' + code);
+}
+
+// ===== SM_CONTRACT_LIB_BEGIN =====
+// 跨端契约纯函数（无 DOM 依赖）。本块被 web/contract_test.mjs 原样提取
+// 执行，与 backend/internal/server/testdata 的金样夹具对齐——改动这里
+// 必须让 Go / Android / Web 三端契约测试同时通过（CI 全部运行）。
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// canonical JSON：金额/数量是十进制字符串，**原样**展示——绝不经
+// Number/浮点（6 位小数与超 2^53 的定点值都必须逐字符保真）。
+// null（成本未知/收益率不可算）诚实显示 "—"，绝不显示 0。
+const dec = s => (s == null ? '—' : esc(s));
+
+const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+// canonical 十进制字符串（后端 money.String 输出形态）
+const isDecStr = s => typeof s === 'string' && /^-?\d+(\.\d+)?$/.test(s);
+// 可空必备字段：键必须**自有存在**（undefined 不等于显式 null），
+// 值为 null 或 canonical 十进制字符串
+const isNullableDec = (obj, key) =>
+  hasOwn(obj, key) && (obj[key] === null || isDecStr(obj[key]));
+const isNonEmptyStr = s => typeof s === 'string' && s.length > 0;
+
+// 十进制数字串 +1（half-even 进位用），纯字符串运算、无数值上限。
+function decStrInc(s) {
+  const a = s.split('');
+  for (let i = a.length - 1; i >= 0; i--) {
+    if (a[i] === '9') { a[i] = '0'; } else { a[i] = String(+a[i] + 1); return a.join(''); }
+  }
+  return '1' + a.join('');
+}
+
+// 收益率小数字符串 → 百分比："右移两位 + 保留 2 位小数 + half-even 舍入"，
+// 与后端 money 包及 Android BigDecimal(RoundingMode.HALF_EVEN) 完全一致。
+// 符号取自**舍入后的结果**：舍入后全零一律 "+0.00%"（负零与 Android 的
+// BigDecimal signum()==0 约定对齐），否则保留原负号。
+function pct(ratio) {
+  if (ratio == null) return '—';
+  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(ratio);
+  if (!m) return esc(ratio);
+  let digits = m[2] + (m[3] || '');
+  const point = m[2].length + 2; // 小数点右移两位
+  while (digits.length < point + 2) digits += '0';
+  let kept = digits.slice(0, point + 2); // 保留到百分比的 0.01 位
+  const rest = digits.slice(point + 2);  // 余下尾数决定舍入
+  const restTrim = rest.replace(/0+$/, '');
+  const up = restTrim.length > 0 && (
+    restTrim[0] > '5' ||
+    (restTrim[0] === '5' && restTrim.length > 1) ||                      // 过半：进位
+    (restTrim === '5' && (kept.charCodeAt(kept.length - 1) - 48) % 2 === 1) // 恰半：向偶
+  );
+  if (up) kept = decStrInc(kept);
+  const intPart = kept.slice(0, kept.length - 2).replace(/^0+(?=\d)/, '');
+  const frac = kept.slice(kept.length - 2);
+  const isZero = /^0*$/.test(kept); // 舍入后全零 → 符号归正
+  return ((m[1] === '-' && !isZero) ? '-' : '+') + intPart + '.' + frac + '%';
+}
+
+// 持仓信封结构校验（Brief v5 不变量）：完整必备 schema。返回 null=合法，
+// 否则返回原因——非法/缺失结构必须显式报错，绝不伪造成"空仓"或"live"。
+function validateEnvelope(env) {
+  if (!env || typeof env !== 'object' || Array.isArray(env)) return 'envelope missing';
+  if (!Array.isArray(env.items)) return 'items is not an array';
+  if (!isNonEmptyStr(env.retrieved_at)) return 'retrieved_at missing';
+  if (env.source !== 'live' && env.source !== 'snapshot') return 'invalid source';
+  if (typeof env.stale !== 'boolean' || env.stale !== (env.source === 'snapshot')) return 'stale contradicts source';
+  if (!isNonEmptyStr(env.account_id)) return 'account_id missing';
+  if (!isNonEmptyStr(env.trd_env)) return 'trd_env missing';
+  for (const p of env.items) {
+    if (!p || typeof p !== 'object') return 'item is not an object';
+    if (!isNonEmptyStr(p.market)) return 'item.market missing';
+    if (!isNonEmptyStr(p.code)) return 'item.code missing';
+    if (!hasOwn(p, 'name') || typeof p.name !== 'string') return 'item.name missing';
+    if (p.side !== 'LONG' && p.side !== 'SHORT') return 'invalid side';
+    if (!isDecStr(p.qty)) return 'qty must be a decimal string';
+    if (!isDecStr(p.current_price)) return 'current_price must be a decimal string';
+    if (!isNonEmptyStr(p.currency)) return 'item.currency missing';
+    if (!isNullableDec(p, 'cost_price')) return 'cost_price must be a decimal string or null';
+    if (!isNullableDec(p, 'pl_value')) return 'pl_value must be a decimal string or null';
+    if (!isNullableDec(p, 'pl_ratio')) return 'pl_ratio must be a decimal string or null';
+    if (!hasOwn(p, 'quote_as_of') ||
+        (p.quote_as_of !== null && !isNonEmptyStr(p.quote_as_of))) return 'quote_as_of must be a string or null';
+    if (p.quote_time_source !== 'broker' && p.quote_time_source !== 'unknown') return 'invalid quote_time_source';
+    if (p.quote_time_source === 'unknown' && p.quote_as_of !== null) return 'unknown time source must have null quote_as_of';
+    if (p.quote_time_source === 'broker' && !isNonEmptyStr(p.quote_as_of)) return 'broker time source requires quote_as_of';
+  }
+  return null;
+}
+
+// buildPositionsView：从**已校验**的信封构建完整视图（纯函数，先构建后
+// 提交——任何异常都发生在成功时间戳推进之前）。t = i18n 取词函数。
+function buildPositionsView(env, t) {
+  const bad = validateEnvelope(env);
+  if (bad) throw new Error('positions contract violation: ' + bad);
+  const rows = env.items.map(p => {
+    const cls = p.pl_value == null ? '' : (p.pl_value.startsWith('-') ? 'pl-neg' : 'pl-pos');
+    const side = p.side === 'SHORT'
+      ? `<span class="badge below">${t('side_short')}</span>`
+      : t('side_long');
+    return `<tr><td>${esc(p.code)}</td><td>${esc(p.name || '-')}</td><td>${side}</td><td>${dec(p.qty)}</td><td>${dec(p.cost_price)}</td><td>${dec(p.current_price)}</td><td class="${cls}">${dec(p.pl_value)}</td><td class="${cls}">${pct(p.pl_ratio)}</td></tr>`;
+  }).join('');
+  return {
+    rows,
+    empty: env.items.length === 0,
+    stale: env.stale,
+    retrievedAt: env.retrieved_at,
+    // 账户/环境身份（Brief §1/§8：响应与展示都必须携带）
+    identity: `${t('account_label')} ${esc(env.account_id)} · ${esc(env.trd_env)}`,
+  };
+}
+// ===== SM_CONTRACT_LIB_END =====
+
+async function loadRealResearch() {
+  const myQueryGen = ++realQueryGen;
+  const banner = $('real-banner');
+  if (!getToken()) {
+    const grid = $('real-funds-grid');
+    if (grid) { grid.innerHTML = ''; if (grid.style) grid.style.display = 'none'; }
+    const body = $('real-body');
+    if (body) body.innerHTML = '';
+    const emp = $('real-empty');
+    if (emp && emp.style) emp.style.display = '';
+    return;
+  }
+  const myGen = webAuthGen;
+  try {
+    const ctx = await api('/api/v1/research/context');
+    if (myGen !== webAuthGen || myQueryGen !== realQueryGen) return;
+    banner.style.display = 'none';
+    const f = ctx.funds || {};
+    $('real-funds-grid').style.display = '';
+    $('real-funds-grid').innerHTML = `
+      <div class="kpi-box"><div class="k-title">${esc(t('real_nav'))} (${esc(ctx.trd_env || '')} · ${esc(ctx.acc_type || '')})</div><div class="k-val">${dec(f.total_assets)} ${esc(f.currency || 'USD')}</div></div>
+      <div class="kpi-box"><div class="k-title">${esc(t('real_mv'))}</div><div class="k-val">${dec(f.market_val)}</div></div>
+      <div class="kpi-box"><div class="k-title">${esc(t('real_cash'))}</div><div class="k-val">${dec(f.cash)}</div></div>`;
+    const items = ctx.items || [];
+    $('real-body').innerHTML = items.map(p => {
+      const cls = p.pl_value == null ? '' : (String(p.pl_value).startsWith('-') ? 'pl-neg' : 'pl-pos');
+      const wNav = p.portfolio_weight_as_of != null ? pct(p.portfolio_weight_as_of).replace(/^\+/, '') : '—';
+      const wUs = p.us_book_weight_as_of != null ? pct(p.us_book_weight_as_of).replace(/^\+/, '') : '—';
+      return `<tr><td>${esc(p.code)}</td><td>${esc(p.name || '-')}</td><td>${dec(p.qty)}</td><td>${dec(p.cost_price)}</td><td>${dec(p.current_price)}</td><td>${dec(p.market_value)}</td><td class="${cls}">${dec(p.pl_value)}</td><td class="${cls}">${pct(p.pl_ratio)}</td><td class="muted">${wNav} / ${wUs}</td></tr>`;
+    }).join('');
+    $('real-empty').style.display = items.length ? 'none' : '';
+  } catch (e) {
+    if ((myGen !== webAuthGen || myQueryGen !== realQueryGen) && e.status !== 401) return;
+    banner.textContent = e.message;
+    banner.style.display = 'block';
+  }
+}
+
+async function loadAuditPanel() {
+  const myQueryGen = ++auditQueryGen;
+  if (!getToken()) {
+    ['scorecards-grid', 'theses-body', 'forecasts-body', 'lessons-body'].forEach(id => {
+      const el = $(id);
+      if (el) el.innerHTML = '';
+    });
+    ['theses-empty', 'forecasts-empty', 'lessons-empty'].forEach(id => {
+      const el = $(id);
+      if (el && el.style) el.style.display = '';
+    });
+    return;
+  }
+  const myGen = webAuthGen;
+  const fcStatus = ($('fc-status-filter') && $('fc-status-filter').value || '').trim();
+  const fcCode = ($('fc-code-filter') && $('fc-code-filter').value || '').trim().toUpperCase();
+  let fcQuery = '/api/v1/research/forecasts?limit=200';
+  if (fcStatus) fcQuery += '&status=' + encodeURIComponent(fcStatus);
+  if (fcCode) fcQuery += '&code=' + encodeURIComponent(fcCode);
+  try {
+    const [sc, th, fc, ls] = await Promise.all([
+      api('/api/v1/research/scorecard'),
+      api('/api/v1/research/theses?limit=50'),
+      api(fcQuery),
+      api('/api/v1/research/lessons?limit=50'),
+    ]);
+    if (myGen !== webAuthGen || myQueryGen !== auditQueryGen) return;
+    $('audit-msg').textContent = '';
+    const cohorts = (sc && sc.cohorts) || [];
+    $('scorecards-grid').innerHTML = cohorts.map(c => {
+      const cov = c.quantified_coverage != null ? pct(c.quantified_coverage).replace(/^\+/, '') : '—';
+      const bs = c.brier_score != null ? dec(c.brier_score) : '—';
+      const bss = c.bss_fixed != null ? dec(c.bss_fixed) : '—';
+      const rel = c.murphy_reliability != null ? dec(c.murphy_reliability) : '—';
+      const res = c.murphy_resolution != null ? dec(c.murphy_resolution) : '—';
+      const unc = c.murphy_uncertainty != null ? dec(c.murphy_uncertainty) : '—';
+      return `<div class="kpi-box">
+        <div class="k-title">${esc(c.horizon_trading_days)}D · N_eff=${esc(c.n_eff)} (raw=${esc(c.n_raw)})</div>
+        <div class="k-val">BS ${bs} · BSS ${bss}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Open ${esc(c.open_count)} · Settled ${esc(c.settled_count)} · Abstain ${esc(c.abstained_count)} · Cov ${cov}</div>
+        <div class="muted" style="font-size:12px">Murphy REL ${rel} − RES ${res} + UNC ${unc}</div>
+      </div>`;
+    }).join('');
+
+    const theses = ((th && th.items) || []).filter(x => x.status === 'active');
+    $('theses-body').innerHTML = theses.map(x =>
+      `<tr><td><strong>${esc(x.code)}</strong></td><td>${esc(x.thesis_summary)}</td><td class="muted">${esc(x.bear_premortem)}</td><td class="pl-neg">${esc(x.invalidation_condition)}</td><td><span class="badge above">${esc(x.status)}</span></td></tr>`
+    ).join('');
+    $('theses-empty').style.display = theses.length ? 'none' : '';
+
+    const forecasts = (fc && fc.items) || [];
+    $('forecasts-body').innerHTML = forecasts.map(row => {
+      const f = row.forecast || {};
+      const ev = row.evaluation || null;
+      const probDesc = f.forecast_status === 'abstained_insufficient_data'
+        ? `<span class="badge done">Abstained</span> ${esc(f.abstain_reason || '')}`
+        : `<strong>${f.prob_outperform_spy != null ? pct(f.prob_outperform_spy).replace(/^\+/, '') : '—'}</strong> <span class="muted">(${esc(f.prob_basis || '')})</span>`;
+      const evalDesc = ev
+        ? `<span class="${ev.outcome === 1 ? 'pl-pos' : 'pl-neg'}">${ev.outcome === 1 ? 'Beat SPY' : 'Lag SPY'}</span> · Excess ${dec(ev.excess_return_vs_spy)}% · BS ${dec(ev.brier_score)}`
+        : `<span class="muted">${esc(f.forecast_status || '')}</span>`;
+      return `<tr><td>${esc(f.code)}</td><td>${esc(f.horizon_trading_days)}D</td><td class="muted">${esc(f.start_trading_date)} → ${esc(f.due_trading_date)}</td><td>${probDesc}</td><td>${evalDesc}</td></tr>`;
+    }).join('');
+    $('forecasts-empty').style.display = forecasts.length ? 'none' : '';
+
+    const lessons = (ls && ls.items) || [];
+    $('lessons-body').innerHTML = lessons.map(l =>
+      `<tr><td>${esc(l.horizon_trading_days)}D</td><td><span class="badge kind">${esc(l.governance_status)}</span></td><td>${esc(l.summary)}</td><td class="muted">N_eff=${esc(l.n_eff)} · holdout=${esc(l.holdout_n_eff)}</td></tr>`
+    ).join('');
+    $('lessons-empty').style.display = lessons.length ? 'none' : '';
+  } catch (e) {
+    if ((myGen !== webAuthGen || myQueryGen !== auditQueryGen) && e.status !== 401) return;
+    $('audit-msg').className = 'msg err';
+    $('audit-msg').textContent = e.message;
+  }
+}
+
+async function settleDue() {
+  const myGen = webAuthGen;
+  const msg = $('audit-msg');
+  try {
+    const res = await api('/api/v1/research/evaluations/settle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (myGen !== webAuthGen) return;
+    const s = res.settlement_summary || {};
+    msg.className = 'msg ok';
+    msg.textContent = `Scanned ${s.evaluated_candidates || 0} · Settled ${s.settled_count || 0} · Pending ${s.pending_grace_count || 0} · Voided ${s.voided_count || 0}`;
+    loadAuditPanel();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = e.message;
+  }
+}
+
+async function refresh() {
+  const myRefreshGen = ++refreshQueryGen;
+  const myGen = webAuthGen;
+  const stale = () => myGen !== webAuthGen || myRefreshGen !== refreshQueryGen;
+  // 健康检查（无需 token）
+  try {
+    const h = await fetch('/healthz').then(r => r.json());
+    if (myRefreshGen === refreshQueryGen) {
+      setDot('backend', h.ok, h.ok ? t('ok') : t('bad'));
+      setDot('opend', h.opend_connected, h.opend_connected ? t('connected') : t('disconnected'));
+    }
+  } catch {
+    if (myRefreshGen === refreshQueryGen) {
+      setDot('backend', false, t('unreachable'));
+      setDot('opend', false, '--');
+    }
+  }
+  if (stale()) return;
+  // OpenD 状态（需 token；OpenD 未连接时后端返回 503，属预期）
+  try {
+    const s = await api('/api/v1/opend/state');
+    if (stale()) return;
+    setDot('qot', s.qot_logined, s.qot_logined ? t('logged_in') : t('logged_out'));
+    setDot('trd', s.trd_logined, s.trd_logined ? t('logged_in') : t('logged_out'));
+    setDot('mkt', true, `${mktLabel(s.market_us)} / ${mktLabel(s.market_hk)} / ${mktLabel(s.market_sh)}`);
+  } catch (e) {
+    if (e && e.status === 401) return;
+    if (stale()) return;
+    setDot('qot', false, '--');
+    setDot('trd', false, '--');
+    setDot('mkt', false, '--');
+  }
+  // 模拟盘持仓（Phase 1 信封契约）
+  try {
+    const env = await api('/api/v1/positions');
+    if (stale()) return;
+    const view = buildPositionsView(env, t);
+    $('positions-meta').textContent = view.identity;
+    $('positions-meta').style.display = '';
+    const banner = $('positions-banner');
+    if (view.stale) {
+      banner.textContent = t('snapshot_warn') + ' ' +
+        new Date(view.retrievedAt).toLocaleString(dateLocale());
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+    $('positions-body').innerHTML = view.rows;
+    $('positions-empty').style.display = view.empty ? '' : 'none';
+    lastPositionsOkAt = new Date();
+  } catch (e) {
+    const banner = $('positions-banner');
+    if (e && e.status === 401) {
+      if (banner) {
+        banner.textContent = t('token_invalid');
+        banner.style.display = 'block';
+      }
+      return;
+    }
+    if (stale()) return;
+    const body = e.body || {};
+    if (e.status === 503 && body.error_code) {
+      const msgKey = { account_selection_required: 'degraded_selection',
+        account_identity_unavailable: 'degraded_identity',
+        no_position_data: 'degraded_nodata' }[body.error_code];
+      let text = msgKey ? t(msgKey) : (body.message || body.error_code);
+      if (body.candidates && body.candidates.length) {
+        text += ' · ' + t('candidates_label') + ': ' +
+          body.candidates.map(c => `${c.account_id}(${c.acc_type}/${c.sim_acc_type})`).join(', ');
+      }
+      banner.textContent = text;
+      banner.style.display = 'block';
+      $('positions-body').innerHTML = '';
+      $('positions-empty').style.display = 'none';
+      $('positions-meta').style.display = 'none';
+    } else {
+      banner.textContent = t('refresh_failed') + (lastPositionsOkAt
+        ? ' · ' + t('last_success') + ' ' + lastPositionsOkAt.toLocaleString(dateLocale())
+        : '');
+      banner.style.display = 'block';
+      if (!lastPositionsOkAt) {
+        $('positions-body').innerHTML = '';
+        $('positions-empty').style.display = 'none';
+        $('positions-meta').style.display = 'none';
+      }
+    }
+  }
+  // 规则
+  try {
+    const rs = await api('/api/v1/rules');
+    if (stale()) return;
+    rs.sort((a, b) => a.id < b.id ? -1 : 1);
+    $('rules-body').innerHTML = (rs || []).map(r => {
+      const cond = r.direction === 'below'
+        ? `<span class="badge below">${t('below')} ${dec(r.price)}</span>`
+        : `<span class="badge above">${t('above')} ${dec(r.price)}</span>`;
+      const st = r.monitor_state === 'unmonitored'
+        ? `<span class="badge below">${t('unmonitored')}</span>`
+        : (r.triggered ? `<span class="badge done">${t('triggered')}</span>` : t('monitoring'));
+      const ts = r.created_at ? new Date(r.created_at).toLocaleString(dateLocale()) : '-';
+      return `<tr><td>${esc(r.code)}</td><td>${cond}</td><td>${esc(r.note || '-')}</td><td>${st}</td><td class="muted">${ts}</td></tr>`;
+    }).join('');
+    $('rules-empty').style.display = (rs && rs.length) ? 'none' : '';
+    $('rule-msg').textContent = '';
+  } catch (e) {
+    if (e && e.status === 401) {
+      $('rule-msg').className = 'msg err';
+      $('rule-msg').textContent = e.message;
+      return;
+    }
+    if (stale()) return;
+    $('rule-msg').className = 'msg err';
+    $('rule-msg').textContent = e.message;
+  }
+  // 触发通知队列（最小隐私视图 + 阻塞一键重投递）
+  try {
+    const te = await api('/api/v1/trigger-events');
+    if (stale()) return;
+    $('trigger-outbox-meta').textContent = `Pending ${te.pending || 0} · Sending ${te.sending || 0} · Blocked ${te.blocked || 0}`;
+    const evs = te.items || [];
+    $('trigger-outbox-body').innerHTML = evs.map(ev => {
+      const badgeCls = ev.status === 'BLOCKED' ? 'below' : 'kind';
+      const errInfo = esc(ev.block_reason || ev.last_error || '-');
+      const ts = ev.created_at ? new Date(ev.created_at).toLocaleString(dateLocale()) : '-';
+      const act = ev.status === 'BLOCKED'
+        ? `<button class="ghost" onclick="requeueEvent('${esc(ev.id)}')">${esc(t('btn_requeue'))}</button>`
+        : '';
+      return `<tr><td>${esc(ev.code)}</td><td><span class="badge ${badgeCls}">${esc(ev.status)}</span></td><td>${esc(ev.attempt)}</td><td class="muted">${errInfo}</td><td class="muted">${ts}</td><td>${act}</td></tr>`;
+    }).join('');
+    $('trigger-outbox-empty').style.display = evs.length ? 'none' : '';
+  } catch (e) {
+    if (e && e.status === 401) return;
+  }
+  // 分析任务（M1–M4B）
+  try {
+    const res = await api('/api/v1/analysis/tasks');
+    if (stale()) return;
+    const banner = $('executor-banner');
+    const resumeBtn = $('resume-btn');
+    const es = res.executor_state || null;
+    if (es) {
+      $('executor-quota').textContent = `${t('quota_label')}: ${es.daily_claims_used}/${es.daily_claims_limit} (${es.daily_day || ''})`;
+    } else {
+      $('executor-quota').textContent = '';
+    }
+    if (res.executor_enabled === false) {
+      banner.textContent = t('executor_disabled');
+      banner.style.display = 'block';
+      resumeBtn.style.display = 'none';
+    } else if (es && es.paused) {
+      const until = es.resume_after ? (' · ' + new Date(es.resume_after).toLocaleString(dateLocale())) : '';
+      banner.textContent = t('executor_paused') + (es.pause_reason || 'paused') + until;
+      banner.style.display = 'block';
+      resumeBtn.style.display = '';
+    } else {
+      banner.style.display = 'none';
+      resumeBtn.style.display = 'none';
+    }
+    const items = res.items || [];
+    $('tasks-body').innerHTML = items.map(j => {
+      const kLabel = t('kind_' + j.kind) || j.kind;
+      const ver = j.schema_version >= 2 ? ` v${j.schema_version}` : '';
+      const kindBadge = `<span class="badge kind">${esc(kLabel + ver)}</span>`;
+      const st = `<span class="badge ${j.status === 'completed' ? 'above' : (j.status === 'failed' || j.status === 'expired' ? 'below' : 'kind')}">${t('st_' + j.status)}</span>`;
+      const created = j.created_at ? new Date(j.created_at).toLocaleString(dateLocale()) : '-';
+      const dl = j.deadline ? new Date(j.deadline).toLocaleString(dateLocale()) : '-';
+      const view = j.status === 'completed' ? `<button class="ghost" onclick="viewReport('${esc(j.id)}')">${t('view')}</button>` : '';
+      return `<tr><td>${kindBadge}</td><td>${esc(j.code)}</td><td>${st}</td><td>${j.attempt}/${j.max_attempts}</td><td class="muted">${created}</td><td class="muted">${dl}</td><td class="muted">${esc(j.last_error || '')}</td><td>${view}</td></tr>`;
+    }).join('');
+    $('tasks-empty').style.display = items.length ? 'none' : '';
+  } catch (e) {
+    if (e && e.status === 401) return;
+  }
+  // M5 自选池信号与五维理由视图
+  await loadWatchlistPanel();
+  $('last-refresh').textContent = t('last_refresh') + ' ' + new Date().toLocaleTimeString(dateLocale());
+}
+
+function ratingBadge(rating) {
+  const cls = (rating === 'STRONG_BUY' || rating === 'BUY') ? 'above'
+    : ((rating === 'SELL' || rating === 'STRONG_SELL') ? 'below'
+    : (rating === 'NEUTRAL' ? 'kind' : 'done'));
+  return `<span class="badge ${cls}">${esc(t('rt_' + rating) || rating)}</span>`;
+}
+
+function matchesWatchlistFilter(it, f) {
+  switch (f) {
+    case 'held': return !!it.is_held;
+    case 'us': return it.market === 'US';
+    case 'sg': return it.market === 'SG';
+    case 'buy': return it.rating === 'STRONG_BUY' || it.rating === 'BUY';
+    case 'sell': return it.rating === 'SELL' || it.rating === 'STRONG_SELL';
+    case 'rebound': return it.panic_rebound_status === 'CONFIRMED_REBOUND_SETUP';
+    case 'flag': return it.safety_status === 'flag_present' || it.safety_status === 'coverage_unknown';
+    default: return true;
+  }
+}
+
+function bindWatchlistDelegation() {
+  if (watchlistDelegationBound) return;
+  const sigBody = $('signals-body');
+  const whyBody = $('why-body');
+  if (!sigBody || !whyBody) return;
+  if (typeof sigBody.addEventListener === 'function') {
+    sigBody.addEventListener('click', ev => {
+      const btn = ev && ev.target && (ev.target.closest ? ev.target.closest('button[data-wl-action]') : ev.target);
+      if (!btn || !btn.getAttribute) return;
+      const act = btn.getAttribute('data-wl-action');
+      const idx = parseInt(btn.getAttribute('data-wl-idx'), 10);
+      const item = Number.isInteger(idx) ? renderedWatchlistItems[idx] : null;
+      if (!item) return;
+      if (act === 'why') jumpToWhy(item.code);
+      else if (act === 'remove') removeWatchlistItem(item.code);
+    });
+  }
+  if (typeof whyBody.addEventListener === 'function') {
+    whyBody.addEventListener('click', ev => {
+      const btn = ev && ev.target && (ev.target.closest ? ev.target.closest('button[data-wl-action]') : ev.target);
+      if (!btn || !btn.getAttribute) return;
+      if (btn.getAttribute('data-wl-action') === 'prefill') {
+        const idx = parseInt(btn.getAttribute('data-wl-idx'), 10);
+        prefillRuleFromWatchlistIndex(idx);
+      }
+    });
+  }
+  watchlistDelegationBound = true;
+}
+
+function renderWatchlistViews() {
+  const sigBody = $('signals-body');
+  const whyBody = $('why-body');
+  if (!sigBody || !whyBody) return;
+  bindWatchlistDelegation();
+  const f = ($('wl-filter') && $('wl-filter').value) || 'all';
+  const list = (cachedWatchlistItems || []).filter(x => matchesWatchlistFilter(x, f));
+  renderedWatchlistItems = list;
+  // S1 / UI1：绝不将不可信研究文本拼入内联事件处理属性，所有交互仅通过纯数字下标 data-wl-idx 与委托事件绑定
+  sigBody.innerHTML = list.map((it, idx) => {
+    const tags = [];
+    if (it.is_held) tags.push(`<span class="badge kind">Held${it.nav_weight_pct ? ' ' + esc(it.nav_weight_pct) + '%' : ''}</span>`);
+    if (it.instrument_subtype === 'leveraged_etf') tags.push('<span class="badge below">LevETF</span>');
+    if (it.market_support_status !== 'supported') tags.push('<span class="badge done">SG Unsupported</span>');
+    if (it.flow_is_stale) tags.push(`<span class="badge below">${esc(t('wl_stale_badge'))}</span>`);
+    const px = it.cur_price ? dec(it.cur_price) : '—';
+    const pm = it.premarket_change_pct != null ? ` <span class="muted">(Pre ${esc(it.premarket_change_pct)}%)</span>` : '';
+    const p21 = (it.market_support_status !== 'supported' || it.prob_outperform_21d == null)
+      ? '—'
+      : `<strong>${pct(it.prob_outperform_21d).replace(/^\+/, '')}</strong>` +
+        (it.prob_outperform_5d != null ? ` <span class="muted">(5D ${pct(it.prob_outperform_5d).replace(/^\+/, '')})</span>` : '');
+    const clampInfo = it.clamped_from ? ` <span class="muted" style="font-size:11px">[←${esc(it.clamped_from)}]</span>` : '';
+    const flowDesc = `${esc(it.flow_state || 'UNAVAILABLE')} <span class="muted" style="font-size:11px">(${esc(it.flow_source_kind || 'none')}${it.trading_date ? ' · ' + esc(it.trading_date) : ''})</span>`;
+    const safetyCls = it.safety_status === 'flag_present' ? 'below' : (it.safety_status === 'verified_clear' ? 'above' : 'done');
+    const panicDesc = `<span class="badge ${safetyCls}">${esc(it.safety_status || '')}</span> <span class="muted" style="font-size:12px">${esc(it.panic_rebound_status || '')}</span>`;
+    return `<tr>
+      <td><strong>${esc(it.code)}</strong> <span class="muted">${esc(it.name || '')}</span><div>${tags.join(' ')}</div></td>
+      <td>${px}${pm}</td>
+      <td>${ratingBadge(it.rating || 'ABSTAIN')}${clampInfo}</td>
+      <td>${p21}</td>
+      <td>${flowDesc}</td>
+      <td>${panicDesc}</td>
+      <td style="white-space:nowrap">
+        <button class="ghost" type="button" data-wl-action="why" data-wl-idx="${idx}">${esc(t('wl_why_btn'))}</button>
+        <button class="warn" type="button" data-wl-action="remove" data-wl-idx="${idx}">${esc(t('wl_remove_btn'))}</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if ($('signals-empty') && $('signals-empty').style) $('signals-empty').style.display = list.length ? 'none' : '';
+
+  whyBody.innerHTML = list.map((it, idx) => {
+    const sampled = it.flow_sampled_at ? ` · sampled=${esc(it.flow_sampled_at)}` : '';
+    const sigAsOf = it.signal_as_of ? ` · as_of=${esc(it.signal_as_of)}` : '';
+    const staleTag = it.flow_is_stale ? ` <span class="badge below">${esc(t('wl_stale_badge'))}</span>` : '';
+    const flags = (it.safety_flags && it.safety_flags.length) ? ` [${esc(it.safety_flags.join(', '))}]` : '';
+    return `<div class="result-item" id="why-card-${esc(it.code)}">
+      <div class="result-head">
+        <strong>${esc(it.code)}</strong> <span class="muted">${esc(it.name || '')}</span>
+        ${ratingBadge(it.rating || 'ABSTAIN')}${staleTag}
+        <span class="muted" style="font-size:12px">${esc(it.prob_basis || 'llm_subjective_uncalibrated')}${sigAsOf}</span>
+        ${it.market === 'US' ? `<button class="ghost" type="button" data-wl-action="prefill" data-wl-idx="${idx}">${esc(t('wl_to_rule'))}</button>` : ''}
+      </div>
+      <div><strong>${esc(t('why_dim_1'))}</strong> ${esc(it.fundamental_rationale || '-')}</div>
+      <div><strong>${esc(t('why_dim_2'))} (${esc(it.trading_date || '—')} · RTH_COMPLETED${sampled}):</strong> ${esc(it.flow_volume_evidence || '-')}</div>
+      <div><strong>${esc(t('why_dim_3_safety'))} (${esc(it.safety_status || '')}${flags}) ${esc(t('why_dim_3_panic'))} (${esc(it.panic_rebound_status || '')}):</strong> ${esc(it.safety_and_crowding_note || '-')}</div>
+      <div><strong>${esc(t('why_dim_4'))}</strong> ${esc(it.counter_case || '-')}</div>
+      <div class="pl-neg"><strong>${esc(t('why_dim_5'))}</strong> ${esc(it.invalidation_condition || '-')}</div>
+    </div>`;
+  }).join('');
+  if ($('why-empty') && $('why-empty').style) $('why-empty').style.display = list.length ? 'none' : '';
+}
+
+async function loadWatchlistPanel() {
+  const myQueryGen = ++watchlistQueryGen;
+  if (!getToken()) {
+    cachedWatchlistItems = [];
+    renderedWatchlistItems = [];
+    if ($('signals-body')) $('signals-body').innerHTML = '';
+    if ($('why-body')) $('why-body').innerHTML = '';
+    if ($('signals-empty') && $('signals-empty').style) $('signals-empty').style.display = '';
+    if ($('why-empty') && $('why-empty').style) $('why-empty').style.display = '';
+    return;
+  }
+  const myGen = webAuthGen;
+  try {
+    const res = await api('/api/v1/watchlist');
+    if (myGen !== webAuthGen || myQueryGen !== watchlistQueryGen) return;
+    cachedWatchlistItems = (res && res.items) || [];
+    if ($('wl-msg') && $('wl-msg').className === 'msg err') $('wl-msg').textContent = '';
+    if ($('why-msg')) $('why-msg').textContent = '';
+    renderWatchlistViews();
+  } catch (e) {
+    if ((myGen !== webAuthGen || myQueryGen !== watchlistQueryGen) && e.status !== 401) return;
+    if (e.status !== 401) {
+      const errTxt = (cachedWatchlistItems && cachedWatchlistItems.length ? t('wl_refresh_stale_prefix') : '') + e.message;
+      if ($('wl-msg')) { $('wl-msg').className = 'msg err'; $('wl-msg').textContent = errTxt; }
+      if ($('why-msg')) { $('why-msg').className = 'msg err'; $('why-msg').textContent = errTxt; }
+    }
+  }
+}
+
+function jumpToWhy(code) {
+  if (activeSection !== 'all') switchSection('why');
+  const card = $('why-card-' + code);
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// F6 / UI3：整句封闭白名单语法——显式标的仅接受当前完整市场代码（如 US.COST），其余仅保留无修饰现价句式；
+// 彻底杜绝同形英文词（如 US.COST 的 cost price、US.LOW 的 low price）、收盘限定（Daily close / When the market closes）、
+// 公司名或异标的（If Apple / 若苹果 / QQQ / US.QQQ）及复合条件误填，未通过验证时仅预填标的代码与备注。
+function extractVerifiedPriceTrigger(invText, targetCode) {
+  const text = String(invText || '').trim();
+  if (!text) return { direction: null, price: '' };
+  const codeNorm = String(targetCode || '').trim().toUpperCase();
+  const hasMarketQualifiedCode = /^(?:US|SG|HK)\.[A-Z0-9]{1,8}(?:\.[A-Z0-9]{1,4})?$/.test(codeNorm);
+
+  const enFullRe = /^(?:(?:\d+\s*[DWMY]\s+)?(?:thesis|setup|view)\s+(?:is\s+)?invalid(?:ated)?\s+(?:if|when)\s+|(?:if|when)\s+)?(?:(the|its)\s+|((?:US|SG|HK)\.[A-Za-z0-9]{1,8}(?:\.[A-Za-z0-9]{1,4})?)(?:'s)?\s+)?(?:share\s+price|stock\s+price|intraday\s+price|spot\s+price|current\s+price|price)(?:\s+(?:(falls\s+below|drops\s+below|breaks\s+below|trades\s+below|dips\s+below|is\s+below|below|under)|(rises\s+above|breaks\s+above|trades\s+above|climbs\s+above|is\s+above|above|over))\s*|\s*(?:(<=|<)|(>=|>))\s*)\$?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,4})?)(?:\s*USD)?(?:\s*[,.;]?\s*(?:thesis\s+(?:is\s+)?invalid(?:ated)?|invalidates?\s+(?:the\s+)?thesis))?\s*[.!]*$/i;
+  const em = enFullRe.exec(text);
+  if (em) {
+    if (em[2] && (!hasMarketQualifiedCode || em[2].toUpperCase() !== codeNorm)) {
+      return { direction: null, price: '' };
+    }
+    const rawPrice = (em[7] || '').replace(/,/g, '');
+    const val = Number(rawPrice);
+    if (Number.isFinite(val) && val > 0) {
+      return { direction: (em[3] || em[5]) ? 'below' : 'above', price: rawPrice };
+    }
+    return { direction: null, price: '' };
+  }
+
+  const zhFullRe = /^(?:(?:若|如果|当|一旦)\s*)?(?:(该股|本股|当前标的)\s*|((?:US|SG|HK)\.[A-Za-z0-9]{1,8}(?:\.[A-Za-z0-9]{1,4})?)\s*(?:的\s*)?)?(?:股价|股票价格|现价|盘中价)\s*(?:(跌破|下破|低于|小于|<=|<)|(升破|突破|站上|高于|大于|>=|>))\s*\$?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,4})?)(?:\s*(?:美元|USD))?(?:\s*[，,。；;]?\s*(?:即失效|则失效|失效|论点失效))?\s*[。!！.]*$/;
+  const zm = zhFullRe.exec(text);
+  if (zm) {
+    if (zm[2] && (!hasMarketQualifiedCode || zm[2].toUpperCase() !== codeNorm)) {
+      return { direction: null, price: '' };
+    }
+    const rawPrice = (zm[5] || '').replace(/,/g, '');
+    const val = Number(rawPrice);
+    if (Number.isFinite(val) && val > 0) {
+      return { direction: zm[3] ? 'below' : 'above', price: rawPrice };
+    }
+  }
+  return { direction: null, price: '' };
+}
+
+function applyRulePrefillFromItem(code, inv, rating) {
+  if (activeSection !== 'all') switchSection('plans');
+  if ($('r-code')) $('r-code').value = String(code || '');
+  const trig = extractVerifiedPriceTrigger(inv, code);
+  const fallbackDir = (rating === 'SELL' || rating === 'STRONG_SELL') ? 'above' : 'below';
+  if ($('r-dir')) $('r-dir').value = trig.direction || fallbackDir;
+  if ($('r-price')) $('r-price').value = trig.price;
+  if ($('r-note')) $('r-note').value = `[M5 失效条件] ${String(inv || '')}`.slice(0, 200);
+  if ($('r-price') && $('r-price').focus) $('r-price').focus();
+}
+
+function prefillRuleFromWatchlistIndex(idx) {
+  const item = Number.isInteger(idx) ? renderedWatchlistItems[idx] : null;
+  if (!item) return;
+  applyRulePrefillFromItem(item.code || '', item.invalidation_condition || '', item.rating || '');
+}
+
+function prefillRuleFromSignal(encCode, _encPrice, encInv) {
+  const code = decodeURIComponent(encCode || '');
+  const inv = decodeURIComponent(encInv || '');
+  applyRulePrefillFromItem(code, inv);
+}
+
+function formatHoldingsCoverageNote(cov) {
+  if (!cov || !cov.status || cov.status === 'complete_for_scope') return '';
+  if (cov.status === 'snapshot_fallback') return ' · ' + t('wl_cov_fallback');
+  switch (cov.reason) {
+    case 'account_selection_required': return ' · ' + t('wl_cov_select_acct');
+    case 'account_identity_unavailable': return ' · ' + t('wl_cov_no_acct');
+    case 'research_identity_mismatch': return ' · ' + t('wl_cov_id_mismatch');
+    case 'opend_disconnected': return ' · ' + t('wl_cov_disconnected');
+    default: return ' · ' + t('wl_cov_unavailable');
+  }
+}
+
+async function syncWatchlist() {
+  const myGen = webAuthGen;
+  const msg = $('wl-msg');
+  try {
+    const res = await api('/api/v1/watchlist/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (myGen !== webAuthGen) return;
+    if (msg) {
+      msg.className = 'msg ok';
+      const base = t('wl_sync_ok')
+        .replace('{added}', String((res && res.added) || 0))
+        .replace('{updated}', String((res && res.updated) || 0))
+        .replace('{total}', String((res && res.active_total) || 0));
+      msg.textContent = base + formatHoldingsCoverageNote(res && res.holdings_coverage);
+    }
+    await loadWatchlistPanel();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    if (msg) { msg.className = 'msg err'; msg.textContent = e.message; }
+  }
+}
+
+async function addWatchlistItem(ev) {
+  ev.preventDefault();
+  const myGen = webAuthGen;
+  const msg = $('wl-msg');
+  try {
+    await api('/api/v1/watchlist/items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: $('wl-code').value.trim().toUpperCase(),
+        name: $('wl-name').value.trim(),
+        instrument_subtype: $('wl-subtype').value,
+      }),
+    });
+    if (myGen !== webAuthGen) return;
+    $('wl-code').value = '';
+    $('wl-name').value = '';
+    if (msg) { msg.className = 'msg ok'; msg.textContent = t('added'); }
+    await loadWatchlistPanel();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    if (msg) { msg.className = 'msg err'; msg.textContent = e.message; }
+  }
+}
+
+async function removeWatchlistItem(code) {
+  const myGen = webAuthGen;
+  const msg = $('wl-msg');
+  try {
+    await api('/api/v1/watchlist/items/' + encodeURIComponent(code), { method: 'DELETE' });
+    if (myGen !== webAuthGen) return;
+    await loadWatchlistPanel();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    if (msg) { msg.className = 'msg err'; msg.textContent = e.message; }
+  }
+}
+
+async function createBaselineV3() {
+  const myGen = webAuthGen;
+  const msg = $('task-msg');
+  const wlMsg = $('wl-msg');
+  try {
+    const req = await api('/api/v1/analysis/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'daily_baseline', schema_version: 3, deadline_minutes: 60 }),
+    });
+    if (myGen !== webAuthGen) return;
+    const txt = t('task_created') + req.id + ' (v3)';
+    if (msg) { msg.className = 'msg ok'; msg.textContent = txt; }
+    if (wlMsg) { wlMsg.className = 'msg ok'; wlMsg.textContent = txt; }
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    const txt = t('task_failed') + e.message;
+    if (msg) { msg.className = 'msg err'; msg.textContent = txt; }
+    if (wlMsg) { wlMsg.className = 'msg err'; wlMsg.textContent = txt; }
+  }
+}
+
+async function prepareRollbackM5() {
+  if (typeof window !== 'undefined' && window.confirm && !window.confirm(t('rollback_m5_confirm'))) return;
+  const myGen = webAuthGen;
+  const msg = $('ops-msg');
+  try {
+    const res = await api('/api/v1/analysis/rollback-m5', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'web_console_rollback_m5' }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = `OK · terminated=${res.terminated_m5_open_jobs || 0} · baseline_schema_version=${res.baseline_schema_version || 2}`;
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = e.message;
+  }
+}
+
+async function requeueEvent(id) {
+  const myGen = webAuthGen;
+  try {
+    await api('/api/v1/trigger-events/' + encodeURIComponent(id) + '/requeue', { method: 'POST' });
+    if (myGen !== webAuthGen) return;
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    $('rule-msg').className = 'msg err';
+    $('rule-msg').textContent = e.message;
+  }
+}
+
+async function addRule(ev) {
+  ev.preventDefault();
+  const myGen = webAuthGen;
+  const msg = $('rule-msg');
+  const note = $('r-note').value;
+  if (!note.trim()) {
+    msg.className = 'msg err';
+    msg.textContent = t('add_failed') + t('rule_note_ph');
+    return;
+  }
+  try {
+    await api('/api/v1/rules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: $('r-code').value.trim().toUpperCase(),
+        direction: $('r-dir').value,
+        price: $('r-price').value.trim(),
+        note: note,
+      }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = t('added');
+    $('r-code').value = ''; $('r-price').value = ''; $('r-note').value = '';
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    const extra = e.body && e.body.error_code === 'subscription_capacity'
+      ? ` (${e.body.error_code}, cap=${e.body.cap}, remain=${e.body.remain_quota})`
+      : '';
+    msg.textContent = t('add_failed') + e.message + extra;
+  }
+}
+
+async function createBaseline() {
+  const myGen = webAuthGen;
+  const msg = $('task-msg');
+  try {
+    const req = await api('/api/v1/analysis/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'daily_baseline', deadline_minutes: 60 }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = t('task_created') + req.id;
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = t('task_failed') + e.message;
+  }
+}
+
+async function createClosingEval() {
+  const myGen = webAuthGen;
+  const msg = $('task-msg');
+  try {
+    const req = await api('/api/v1/analysis/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'closing_eval', deadline_minutes: 60 }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = t('task_created') + req.id;
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = t('task_failed') + e.message;
+  }
+}
+
+async function resumeExecutor() {
+  const myGen = webAuthGen;
+  const msg = $('task-msg');
+  try {
+    await api('/api/v1/analysis/resume', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'web_console_resume' }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = t('resumed_ok');
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = t('resume_failed') + e.message;
+  }
+}
+
+async function prepareRollbackM4B() {
+  if (!window.confirm(t('rollback_confirm'))) return;
+  const myGen = webAuthGen;
+  const msg = $('ops-msg');
+  try {
+    const res = await api('/api/v1/analysis/rollback-m4b', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'web_console_rollback_prep' }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = `OK · terminated=${res.terminated_m4b_open_jobs || 0} · baseline_schema_version=${res.baseline_schema_version || 1}`;
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = e.message;
+  }
+}
+
+async function createTask(ev) {
+  ev.preventDefault();
+  const myGen = webAuthGen;
+  const msg = $('task-msg');
+  try {
+    const req = await api('/api/v1/analysis/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind: 'daily_report',
+        code: $('a-code').value.trim().toUpperCase(),
+        deadline_minutes: parseInt($('a-deadline').value, 10) || 30,
+      }),
+    });
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg ok';
+    msg.textContent = t('task_created') + req.id;
+    $('a-code').value = '';
+    refresh();
+  } catch (e) {
+    if (myGen !== webAuthGen) return;
+    msg.className = 'msg err';
+    msg.textContent = t('task_failed') + e.message;
+  }
+}
+
+async function viewReport(id) {
+  const myQueryGen = ++reportQueryGen;
+  const myGen = webAuthGen;
+  const box = $('report-view');
+  try {
+    const v = await api('/api/v1/analysis/reports/' + encodeURIComponent(id));
+    if (myGen !== webAuthGen || myQueryGen !== reportQueryGen) return;
+    const r = v.report || {};
+    const r2 = v.report_v2 || null;
+    const r3 = v.report_v3 || null;
+    const stance = r.stance ? `<span class="stance ${esc(r.stance)}">${t('stance_' + r.stance)}</span>` : '';
+    const list = (arr, label) => (arr && arr.length)
+      ? `<h3>${t(label)}</h3><div class="muted">· ${arr.map(x => esc(typeof x === 'string' ? x : (x.name + (x.as_of ? ' @ ' + x.as_of : '')))).join('<br>· ')}</div>` : '';
+    const holdingArr = (r3 && r3.holding_views && r3.holding_views.length) ? r3.holding_views : (r2 && r2.holding_views);
+    const v2Holdings = (holdingArr && holdingArr.length)
+      ? `<h3>${esc(t('v2_holdings'))}</h3>` + holdingArr.map(hv => {
+          const fcs = (hv.forecasts || []).map(fc =>
+            fc.forecast_status === 'abstained_insufficient_data'
+              ? `${esc(fc.horizon_trading_days)}D: Abstained (${esc(fc.abstain_reason || '')})`
+              : `${esc(fc.horizon_trading_days)}D: ${fc.prob_outperform_spy != null ? pct(fc.prob_outperform_spy).replace(/^\+/, '') : '—'}`
+          ).join(' · ');
+          return `<div class="muted" style="margin-bottom:6px"><strong>${esc(hv.code)}</strong>: ${esc(hv.thesis_summary)} <br><span style="font-size:12px">${fcs}</span></div>`;
+        }).join('')
+      : '';
+    const v3Signals = (r3 && r3.watchlist_signals && r3.watchlist_signals.length)
+      ? `<h3>${esc(t('v3_signals'))}</h3>` + r3.watchlist_signals.map(ws =>
+          `<div class="muted" style="margin-bottom:6px"><strong>${esc(ws.code)}</strong> ${ratingBadge(ws.rating)} · ${esc(ws.fundamental_rationale)} · <span class="pl-neg">${esc(ws.invalidation_condition)}</span></div>`
+        ).join('')
+      : '';
+    const v2Eval = (r2 && r2.eval_summary)
+      ? `<h3>${esc(t('v2_eval'))}</h3><div class="muted">Reviewed: ${esc(r2.eval_summary.reviewed_forecasts_count || 0)} · ${esc(r2.eval_summary.key_error_attribution || '')}</div>`
+      : '';
+    box.className = '';
+    box.innerHTML = `
+      <div class="result-item">
+        <div class="result-head"><strong>${esc(v.task.code)}</strong> ${stance} <span class="muted">${esc(v.task.id)}</span>
+          ${r.insufficient_data ? `<span class="badge below">${t('insufficient')}</span>` : ''}</div>
+        <div><strong>${esc(r.summary || '')}</strong></div>
+        <pre style="white-space:pre-wrap;font:inherit;margin-top:8px">${esc(r.detail || '')}</pre>
+        ${v3Signals}
+        ${v2Holdings}
+        ${v2Eval}
+        ${list(r.reasons, 'col_note')}
+        ${list(r.sources, 'sources')}
+        ${list(r.unknowns, 'unknowns')}
+        ${r.invalidation ? `<h3>${t('invalidation')}</h3><div>${esc(r.invalidation)}</div>` : ''}
+      </div>`;
+  } catch (e) {
+    if (e && e.status === 401) {
+      // 仅当本次请求亲自触发了当前仍生效的鉴权世代失效（e.invalidatedAuthGen === webAuthGen）时展示提示；
+      // 若用户已切换新 Token，旧请求晚到的 401 一律静默丢弃，不污染新会话（回应 P3）。
+      if (e.invalidatedAuthGen != null && webAuthGen === e.invalidatedAuthGen && reportQueryGen === myQueryGen + 1) {
+        box.className = 'msg err';
+        box.textContent = t('token_invalid');
+      }
+      return;
+    }
+    if (myQueryGen !== reportQueryGen || myGen !== webAuthGen) return;
+    box.className = 'msg err';
+    box.textContent = t('report_failed') + e.message;
+  }
+}
+
+applyI18n();
+refresh();
+loadRealResearch();
+loadAuditPanel();
+setInterval(refresh, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# Calm Down Your Trading 后端配置示例。
+# 复制为 config.yaml 后按需修改（config.yaml 已被 .gitignore 忽略，可放敏感信息）。
+
+opend:
+  # moomoo OpenD 本地网关地址（OpenD 需先启动并登录账号）
+  addr: "127.0.0.1:11111"
+  # 断线重连间隔
+  reconnect_interval: 10s
+
+http:
+  # REST API 监听地址：
+  #   开发期用 127.0.0.1:8080
+  #   手机访问时改为 Tailscale 网卡 IP（如 100.x.y.z:8080），不要暴露公网
+  listen: "127.0.0.1:8080"
+  # /api/* 的 Bearer Token，App 设置页填同一个值。生成：openssl rand -hex 24
+  # 为空会关闭鉴权，只允许 127.0.0.1 本机开发；监听 Tailscale IP 前必须设置。
+auth_token: ""
+
+store:
+  # SQLite 数据库路径（规则/账户目录/持仓快照的权威源）
+  # 迁移前自动备份到同目录 backup/，保留最近 3 份
+  path: "data/stock-manager.db"
+
+research:
+  # 独立 REAL/ACTIVE/US 证券账户；空值仅在唯一合格账户时自动选择。
+  # 不继承 trd.account_id；研究接口始终只读、显式 USD，要求管理 Bearer。
+  account_id: ""
+
+trd:
+  # 可选：指定要服务的模拟账户号。未配置时，恰好一个合格 SIMULATE 账户
+  # 则自动选定；多个则 /api/v1/positions 返回 account_selection_required
+  # 并列出候选账户。交易环境固定 SIMULATE（实盘属 Phase 4/5）。
+account_id: ""
+
+notify:
+  # ntfy 推送通道（https://docs.ntfy.sh），Android 装 ntfy 官方客户端订阅同一 topic。
+  # topic 相当于密码，请使用长随机字符串。
+  ntfy_url: "https://ntfy.sh"
+  ntfy_topic: ""   # 例如 stock-mgr-x7Kq9mP2vL4n
+
+analysis:
+  # Phase 3A：分析私有文件根目录，含 inputs/ reports/ inbox/。
+  # 载荷与报告正文只落在这里，SQLite 只存元数据。Windows 上请用 ACL 限制为
+  # 运行账户可访问（icacls），POSIX 权限位不是替代。
+  dir: "data/analysis"
+  # 执行器（本机受限 Codex 适配器）的独立身份与凭据。只能调用
+  # /api/v1/analysis/executor/* 四条路由；不能读规则/持仓、不能建任务。
+  # 为空或与 http.auth_token 相同 → 执行器接口禁用（503）。生成：openssl rand -hex 24
+executor_id: "codex-local"
+  executor_token: ""
+  # 期限清扫 + 文件 inbox 导入周期
+  maintenance_every: 15s
+  # daily_baseline 默认契约版本（1 = M3/M4A 文本报告契约；2 = M4B 概率预测审计与历史记忆契约；3 = M5 自选池信号与五维理由契约）
+  baseline_schema_version: 1
+
+quote:
+  # 本地基础报价订阅天花板（不是 OpenD 真相；对账看 3003 remainQuota）
+  max_basic_subs: 80
+  stale_after: 120s
+  max_future_skew: 30s
+  queue_slots: 1024
+
+trigger:
+  # false = 停止新的到价 CAS（回滚第 1 步）；出站 worker 仍继续排空
+  evaluate: true
+  lease: 30s

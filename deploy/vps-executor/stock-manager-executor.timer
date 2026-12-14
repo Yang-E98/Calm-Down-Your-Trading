@@ -1,0 +1,13 @@
+[Unit]
+Description=Poll Stock Manager Analysis Jobs every 60s (M1)
+BindsTo=stock-manager-egress-fw.service
+After=stock-manager-egress-fw.service
+
+[Timer]
+OnBootSec=60s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=stock-manager-executor.service
+
+[Install]
+WantedBy=timers.target

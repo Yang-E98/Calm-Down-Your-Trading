@@ -1,0 +1,48 @@
+# Dedicated nftables egress table for Stock Manager M1 executor.
+# NEVER uses global `flush ruleset` — coexists cleanly with UFW, Tailscale, and fail2ban.
+# Template placeholders __TAILSCALE_IP__ and __DNS_IP__ are rendered into /etc/stock-manager/sm-egress.nft.
+
+table inet sm_egress
+flush table inet sm_egress
+
+table inet sm_egress {
+    chain output {
+        type filter hook output priority -10; policy accept;
+
+        # Only constrain sm-executor; leave ubuntu/root/system traffic untouched.
+        meta skuid != "sm-executor" return
+
+        # Allow established/related return packets for permitted outbound flows.
+        ct state established,related accept
+
+        # Reject all IPv6 for sm-executor (blocks ::1, Tailscale v6, ULA, link-local, public v6).
+        meta nfproto ipv6 counter reject with icmpx type admin-prohibited
+
+        # Allow backend REST API over Tailscale IP:8080 only (HTTP route matrix enforces executor scope).
+        ip daddr __TAILSCALE_IP__ tcp dport 8080 counter accept
+
+        # Allow explicit upstream DNS (unit bind-mounts resolv.conf pointing here; zero loopback DNS).
+        ip daddr __DNS_IP__ udp dport 53 counter accept
+        ip daddr __DNS_IP__ tcp dport 53 counter accept
+
+        # Explicitly reject loopback (incl. OpenD 127.0.0.1:11111 and systemd-resolved 127.0.0.53)
+        # and all private / special-use IPv4 ranges before allowing public HTTPS.
+        ip daddr {
+            0.0.0.0/8,
+            10.0.0.0/8,
+            100.64.0.0/10,
+            127.0.0.0/8,
+            169.254.0.0/16,
+            172.16.0.0/12,
+            192.168.0.0/16,
+            224.0.0.0/4,
+            240.0.0.0/4
+        } counter reject with icmp type admin-prohibited
+
+        # Allow public IPv4 HTTPS (443/tcp) for official model CLI inference endpoint.
+        tcp dport 443 counter accept
+
+        # Default reject everything else for sm-executor.
+        counter reject with icmp type admin-prohibited
+    }
+}

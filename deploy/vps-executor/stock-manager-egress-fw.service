@@ -1,0 +1,13 @@
+[Unit]
+Description=Stock Manager Executor Egress Firewall (dedicated table inet sm_egress)
+After=network-pre.target ufw.service tailscaled.service
+Before=stock-manager-executor.service stock-manager-executor.timer
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sm-fw-load.sh /etc/stock-manager/sm-egress.nft start
+ExecStop=/usr/local/sbin/sm-fw-load.sh /etc/stock-manager/sm-egress.nft stop
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,47 @@
+# 跨客户端契约的中立执行环境：
+# Android 与 Web 的契约测试必须与后端 Go 契约测试一起在 CI 运行，
+# "契约漂移被 CI 拦截"才是真命题——三端共用
+# backend/internal/server/testdata/ 的金样夹具。
+name: clients
+
+on:
+  push:
+    branches: [dev, main, "feature/**"]
+    paths:
+      - "android/**"
+      - "backend/internal/server/web/**"
+      - "backend/internal/server/testdata/**"
+      - ".github/workflows/clients.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - "backend/internal/server/web/**"
+      - "backend/internal/server/testdata/**"
+      - ".github/workflows/clients.yml"
+
+jobs:
+  web-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # 无第三方依赖：node:test 提取 index.html 的 SM_CONTRACT_LIB 块，
+      # 对同一套金样夹具断言展示语义（half-even、null、字符串保真）
+      - name: Web contract tests
+        run: node --test backend/internal/server/web/contract_test.mjs
+
+  android-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # ubuntu runner 预装 Android SDK（ANDROID_HOME）；单测含解码金样
+      # 夹具、必填字段拒绝、信封不变量与格式化 half-even 断言
+      - name: Android unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StockManagerDailyReportV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "detail",
+    "stance",
+    "reasons",
+    "sources",
+    "data_as_of",
+    "unknowns",
+    "invalidation",
+    "insufficient_data"
+  ],
+  "properties": {
+    "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "detail": { "type": "string", "minLength": 1 },
+    "stance": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "as_of", "url"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "as_of": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "data_as_of": { "type": "string" },
+    "unknowns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "invalidation": { "type": "string" },
+    "insufficient_data": { "type": "boolean" }
+  }
+}

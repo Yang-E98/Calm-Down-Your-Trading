@@ -1,0 +1,30 @@
+[Unit]
+Description=Stock Manager Isolated Analysis Executor (oneshot, M1/M2)
+BindsTo=stock-manager-egress-fw.service
+After=stock-manager-egress-fw.service network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=no
+User=sm-executor
+Group=sm-executor
+EnvironmentFile=/etc/stock-manager-executor/executor.env
+ExecStart=/usr/local/libexec/stock-manager/sm-executor
+TimeoutStartSec=310s
+TimeoutStopSec=5s
+KillMode=control-group
+SendSIGKILL=yes
+Delegate=no
+UMask=0077
+MemoryMax=1536M
+MemorySwapMax=0
+TasksMax=64
+CPUQuota=150%
+ProtectSystem=strict
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+ReadWritePaths=/home/sm-executor/.codex
+BindReadOnlyPaths=/etc/stock-manager-executor/resolv.conf:/etc/resolv.conf
+InaccessiblePaths=/opt/stock-manager /home/ubuntu /root
