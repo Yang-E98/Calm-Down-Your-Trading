@@ -56,13 +56,13 @@
 │  [2] Go 后端（backend/cmd/server，单二进制 + SQLite 权威库）                 │
 │       • 持仓与离线快照回退          • 确定性到价/止损规则引擎（CAS 防重）        │
 │       • 美股定量 / XBRL / 资金流    • 概率预测自动结算与 Brier 审计计分板       │
-│       • REST API + 内嵌中英双语 Web 控制台（go:embed)                       │
+│       • REST API + 内嵌中英双语 Web 控制台 (go:embed)                       │
 │         ▲                                         │                      │
 │         │ 租约围栏 API（独立 executor_token）        │ 到价与研报通知         │
 │         ▼                                         ▼                      │
-│  [3] 受限 AI 执行器（可选，sm-executor）      ntfy 推送服务                  │
-│       （只读沙箱 + nftables 出站白名单）                                    │
-└────────────────────────── Tailscale WireGuard 私网 ──────────────────────┘
+│  [3] 受限 AI 执行器 (可选，sm-executor)      ntfy 推送服务                   │
+│       (只读沙箱 + nftables 出站白名单)                                      │
+└────────────────────────── Tailscale WireGuard 私网 ───────────────────────┘
                                       ▲
                                       ▼
        [4] 客户端：Android 原生 App（Kotlin/Compose） |  浏览器 Web 控制台
