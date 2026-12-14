@@ -56,7 +56,7 @@ The system is intentionally simple: **one single-binary Go server + one SQLite f
 │  [2] Go Backend (backend/cmd/server, single binary + SQLite)                 │
 │       • Portfolio & Snapshot Fallback   • Deterministic Price Rule Engine    │
 │       • Watchlist Quant / XBRL / Flow   • Forecast Settlement & Brier Audit  │
-│       • REST API + Embedded Bilingual Web Console (EN / 中文)                │
+│       • REST API + Embedded Bilingual Web Console (EN / 中文）                │
 │         ▲                                          │                         │
 │         │ Lease-fenced API (separate token)        │ Push alerts             │
 │         ▼                                          ▼                         │
